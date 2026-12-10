@@ -2,20 +2,30 @@ name: Build APK
 
 on:
   push:
-    branches: [main, master, 'arena/**']
+    branches: [main, master]
   pull_request:
     branches: [main, master]
-  workflow_dispatch:   # lets you trigger it manually from the Actions tab
+  workflow_dispatch:
+    inputs:
+      publish_direct_apk:
+        description: Publish a direct-download APK release
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   build:
-    name: Build release APKs
+    name: Build release APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -66,7 +76,7 @@ jobs:
           rm -f android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
           echo "stale generated registrant removed; current plugin metadata retained"
 
-      - name: Build release APKs (per ABI)
+      - name: Build release APK
         id: apk_build
         env:
           # Give Gradle room: the default JVM heap on the runner is too small
@@ -75,7 +85,7 @@ jobs:
           JAVA_TOOL_OPTIONS: "-Xmx2048m"
         run: |
           set -o pipefail
-          flutter build apk --release --split-per-abi 2>&1 | tee "$RUNNER_TEMP/flutter-build.log"
+          flutter build apk --release 2>&1 | tee "$RUNNER_TEMP/flutter-build.log"
 
       - name: Publish APK build diagnostics
         if: failure() && steps.apk_build.outcome == 'failure'
@@ -106,6 +116,20 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: innerforge-money-apk
-          path: build/app/outputs/flutter-apk/*.apk
+          path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 90
           if-no-files-found: error
+
+      - name: Publish direct APK download
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_direct_apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="apk-build-${GITHUB_RUN_ID}"
+          gh release create "$tag" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "InnerForge Money APK build #${GITHUB_RUN_NUMBER}" \
+            --notes "Direct-download universal APK. Debug-signed for testing; replace the signing key before Play Store publication." \
+            --prerelease \
+            build/app/outputs/flutter-apk/app-release.apk
