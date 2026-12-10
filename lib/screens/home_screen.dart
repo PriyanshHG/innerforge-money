@@ -452,7 +452,7 @@ class _AccountStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final accounts = app.activeAccounts;
     return SizedBox(
-      height: 76,
+      height: 84,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),

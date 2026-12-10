@@ -218,12 +218,13 @@ class AccountChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         child: Container(
           width: 132,
-          padding: const EdgeInsets.all(11),
+          padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: kHairline),
           ),
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
@@ -252,16 +253,19 @@ class AccountChip extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 9),
-              Text(
-                balance,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.4,
-                  color: negative ? Brand.red : Brand.ink,
+              const SizedBox(height: 6),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  balance,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.4,
+                    color: negative ? Brand.red : Brand.ink,
+                  ),
                 ),
               ),
             ],

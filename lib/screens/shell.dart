@@ -38,6 +38,7 @@ class _AppShellState extends State<AppShell> {
     final app = context.read<AppState>();
     if (app.settings.bazaarDone) return;
     if (!mounted) return;
+
     final selection = await showModalBottomSheet<List<String>>(
       context: context,
       isScrollControlled: true,
