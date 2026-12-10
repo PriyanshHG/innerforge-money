@@ -38,7 +38,6 @@ class _AppShellState extends State<AppShell> {
     final app = context.read<AppState>();
     if (app.settings.bazaarDone) return;
     if (!mounted) return;
-
     final selection = await showModalBottomSheet<List<String>>(
       context: context,
       isScrollControlled: true,
@@ -46,7 +45,9 @@ class _AppShellState extends State<AppShell> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (_) => const AccountPickerSheet(),
+      builder: (sheetContext) => AccountPickerSheet(
+        onDone: (chosen) => Navigator.pop(sheetContext, chosen),
+      ),
     );
     if (selection == null) return;
 
