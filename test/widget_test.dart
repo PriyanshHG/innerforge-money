@@ -51,6 +51,18 @@ void main() {
     await tester.runAsync(() async {
       await pumpApp(tester);
       expect(find.text('InnerForge'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Image &&
+              widget.image is AssetImage &&
+              (widget.image as AssetImage).assetName.startsWith(
+                'assets/brand/',
+              ),
+        ),
+        findsWidgets,
+        reason: 'The home header should show the InnerForge brand artwork.',
+      );
       expect(find.text('TOTAL BALANCE'), findsOneWidget);
       expect(find.text('No records this month'), findsOneWidget);
       expect(find.byType(NavigationBar), findsOneWidget);

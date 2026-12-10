@@ -107,7 +107,21 @@ class _HomeScreenState extends State<HomeScreen> {
               )
             else
               SliverAppBar(
-                title: const Text('InnerForge'),
+                title: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Image.asset(
+                      'assets/brand/innerforge_mark.png',
+                      width: 38,
+                      height: 32,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.medium,
+                      semanticLabel: 'InnerForge logo',
+                    ),
+                    const SizedBox(width: 8),
+                    const Text('InnerForge'),
+                  ],
+                ),
                 actions: [
                   IconButton(
                     tooltip: 'Search',
@@ -351,29 +365,17 @@ class _Header extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'INNERFORGE',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.4,
-                            color: Brand.ink,
-                          ),
-                        ),
-                        Text(
-                          'money, in one place',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: Brand.ink,
-                            height: 1.1,
-                          ),
-                        ),
-                      ],
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Image.asset(
+                        'assets/brand/innerforge_money_logo.png',
+                        width: 104,
+                        height: 88,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.medium,
+                        semanticLabel: 'InnerForge Money logo',
+                      ),
                     ),
                   ),
                   Container(
