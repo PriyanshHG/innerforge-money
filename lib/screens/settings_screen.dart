@@ -269,7 +269,7 @@ class SettingsScreen extends StatelessWidget {
     final app = context.read<AppState>();
     final messenger = ScaffoldMessenger.of(context);
 
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       type: FileType.any,
       withData: true,
     );
