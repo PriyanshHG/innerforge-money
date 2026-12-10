@@ -56,18 +56,15 @@ jobs:
           sudo rm -rf /opt/ghc /usr/local/share/boost 2>/dev/null || true
           df -h /
 
-      - name: Purge stale generated plugin files
-        # GeneratedPluginRegistrant.java is produced by `flutter pub get` and is
-        # git-ignored, but if an old copy is ever committed it wins over the
-        # freshly generated one. A registrant from a different file_picker major
-        # references classes that no longer exist, which fails the Java compile
-        # with "cannot find symbol ... FilePickerPlugin".
-        # Belt and braces: delete it plus the plugin map before the build so the
-        # compiler can only ever see a registrant matching pubspec.yaml.
+      - name: Purge stale generated plugin registrant
+        # Remove only the generated Java registrant in case an old copy was
+        # committed. Keep .flutter-plugins-dependencies: Flutter's Gradle
+        # settings plugin reads it to include each native plugin project. If it
+        # is deleted after `flutter pub get`, javac sees the registrant but not
+        # the plugin classes and fails with "cannot find symbol".
         run: |
-          rm -rf android/app/src/main/java/io/flutter/plugins
-          rm -f .flutter-plugins .flutter-plugins-dependencies
-          echo "stale plugin files removed"
+          rm -f android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+          echo "stale generated registrant removed; current plugin metadata retained"
 
       - name: Build release APKs (per ABI)
         id: apk_build
@@ -95,8 +92,8 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-          grep -Ei 'FAILURE:|What went wrong:|Execution failed|Could not|A problem occurred|error:|^e: ' "$log_file" \
-            | tail -n 30 \
+          grep -A 3 -B 1 -Ei 'FAILURE:|What went wrong:|Execution failed|Could not|A problem occurred|cannot find symbol|symbol:|location:|package .* does not exist|error:|^e: ' "$log_file" \
+            | tail -n 50 \
             | while IFS= read -r line; do
                 escaped=$(printf '%s' "$line" | sed -e 's/%/%25/g' -e 's/\r/%0D/g')
                 printf '::error title=Android build diagnostic::%s\n' "$escaped"
