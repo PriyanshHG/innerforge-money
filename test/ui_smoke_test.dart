@@ -6,6 +6,7 @@ import 'package:innerforge_money/utils/format.dart';
 import 'package:innerforge_money/utils/icons.dart';
 import 'package:innerforge_money/widgets/common.dart';
 import 'package:innerforge_money/widgets/month_switcher.dart';
+import 'package:innerforge_money/widgets/startup_loading_screen.dart';
 
 /// Light-weight widget checks: no database, no provider, so this compiles
 /// quickly and runs anywhere. Proves the presentation layer builds and lays
@@ -28,6 +29,25 @@ void main() {
       expect(theme.colorScheme.primary, colors.accent);
       expect(colors.headerStart, isNot(colors.canvas));
     }
+  });
+
+  testWidgets('startup loading screen shows its branded animation',
+      (tester) async {
+    for (final theme in [0, 5]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(theme),
+          home: const StartupLoadingScreen(),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 180));
+
+      expect(find.text('INNERFORGE'), findsOneWidget);
+      expect(find.text('Preparing your dashboard'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('SurfaceCard, TintedIcon and BudgetBar lay out', (tester) async {

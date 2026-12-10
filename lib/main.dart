@@ -6,6 +6,7 @@ import 'screens/passcode_screen.dart';
 import 'screens/shell.dart';
 import 'state.dart';
 import 'theme/theme.dart';
+import 'widgets/startup_loading_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -54,9 +55,7 @@ class _LockGateState extends State<LockGate> {
     final app = context.watch<AppState>();
 
     if (app.loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const StartupLoadingScreen();
     }
 
     if (app.settings.passcodeEnabled && !_unlocked) {
