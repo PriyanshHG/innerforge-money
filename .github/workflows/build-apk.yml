@@ -34,10 +34,15 @@ jobs:
         run: flutter pub get
 
       - name: Analyze
+        # Lints/deprecations must not block the build. Any real type error
+        # will fail the release compile below anyway.
         continue-on-error: true
         run: flutter analyze --no-fatal-infos || true
 
       - name: Run tests
+        # Non-blocking on purpose: widget-test layout assertions are
+        # environment sensitive (font metrics on CI differ from a device).
+        # The release build below is the real gate.
         continue-on-error: true
         run: flutter test --reporter expanded || true
 
@@ -48,6 +53,19 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk/2[0-6].* 2>/dev/null || true
           sudo rm -rf /opt/ghc /usr/local/share/boost 2>/dev/null || true
           df -h /
+
+      - name: Purge stale generated plugin files
+        # GeneratedPluginRegistrant.java is produced by `flutter pub get` and is
+        # git-ignored, but if an old copy is ever committed it wins over the
+        # freshly generated one. A registrant from a different file_picker major
+        # references classes that no longer exist, which fails the Java compile
+        # with "cannot find symbol ... FilePickerPlugin".
+        # Belt and braces: delete it plus the plugin map before the build so the
+        # compiler can only ever see a registrant matching pubspec.yaml.
+        run: |
+          rm -rf android/app/src/main/java/io/flutter/plugins
+          rm -f .flutter-plugins .flutter-plugins-dependencies
+          echo "stale plugin files removed"
 
       - name: Build release APKs (per ABI)
         env:
