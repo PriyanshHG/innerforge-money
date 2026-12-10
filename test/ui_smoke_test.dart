@@ -1,0 +1,136 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:innerforge_money/models.dart';
+import 'package:innerforge_money/theme/theme.dart';
+import 'package:innerforge_money/utils/format.dart';
+import 'package:innerforge_money/utils/icons.dart';
+import 'package:innerforge_money/widgets/common.dart';
+import 'package:innerforge_money/widgets/month_switcher.dart';
+
+/// Light-weight widget checks: no database, no provider, so this compiles
+/// quickly and runs anywhere. Proves the presentation layer builds and lays
+/// out correctly inside every theme.
+void main() {
+  Widget wrap(Widget child, {int theme = 0}) => MaterialApp(
+        theme: buildTheme(theme),
+        home: Scaffold(body: child),
+      );
+
+  testWidgets('all six themes build valid ColorSchemes', (tester) async {
+    for (var i = 0; i < kPalettes.length; i++) {
+      await tester.pumpWidget(wrap(const Text('ok'), theme: i));
+      await tester.pumpAndSettle();
+      expect(find.text('ok'), findsOneWidget);
+      expect(kPalettes[i].name, isNotEmpty);
+    }
+  });
+
+  testWidgets('SurfaceCard, TintedIcon and BudgetBar lay out', (tester) async {
+    await tester.pumpWidget(wrap(
+      Column(
+        children: [
+          const SurfaceCard(child: Text('card body')),
+          const TintedIcon(icon: Icons.restaurant, color: Color(0xFFF2994A)),
+          BudgetBar(value: 0.42, color: const Color(0xFF4C5FD5)),
+          BudgetBar(value: 3.4, color: const Color(0xFFEB5757)),
+        ],
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('card body'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('EmptyState renders title, message and action', (tester) async {
+    var tapped = false;
+    await tester.pumpWidget(wrap(
+      EmptyState(
+        icon: Icons.receipt_long,
+        title: 'No records this month',
+        message: 'Tap + to add your first expense.',
+        action: FilledButton(
+          onPressed: () => tapped = true,
+          child: const Text('Add record'),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('No records this month'), findsOneWidget);
+    await tester.tap(find.text('Add record'));
+    expect(tapped, isTrue);
+  });
+
+  testWidgets('MonthSwitcher moves back freely but not past this month',
+      (tester) async {
+    final now = DateTime.now();
+    DateTime? changed;
+    await tester.pumpWidget(wrap(
+      MonthSwitcher(month: now, onChanged: (m) => changed = m),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.chevron_left));
+    expect(changed, isNotNull);
+    expect(changed!.month, DateTime(now.year, now.month - 1, 1).month);
+
+    changed = null;
+    await tester.tap(find.byIcon(Icons.chevron_right));
+    expect(changed, isNull);
+  });
+
+  testWidgets('SectionHeader shows its action and fires it', (tester) async {
+    var fired = false;
+    await tester.pumpWidget(wrap(
+      SectionHeader(
+        title: 'Budget watch',
+        actionLabel: 'Manage',
+        onAction: () => fired = true,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Budget watch'), findsOneWidget);
+    await tester.tap(find.text('Manage'));
+    expect(fired, isTrue);
+  });
+
+  test('icon + colour helpers are total (never throw on bad input)', () {
+    expect(iconForKey('food'), Icons.restaurant_outlined);
+    expect(iconForKey('not-a-real-key'), Icons.label_outline);
+    expect(colorFromHex('#F2994A'), const Color(0xFFF2994A));
+    expect(colorFromHex('garbage'), isA<Color>());
+    expect(hexFromColor(const Color(0xFF4C5FD5)), '#4C5FD5');
+    expect(iconKeys, isNotEmpty);
+  });
+
+  test('money helpers format Indian-style and compact values', () {
+    expect(money(1234.5, symbol: '₹', decimals: 2), contains('₹'));
+    expect(money(-50, symbol: '₹', decimals: 0), contains('50'));
+    expect(compactMoney(150000), '₹1.50L');
+    expect(compactMoney(25000000), '₹2.50Cr');
+    expect(compactMoney(2500), '₹2.5k');
+  });
+
+  test('date labels collapse to Today / Yesterday', () {
+    final now = DateTime.now();
+    expect(dayLabel(now), 'Today');
+    expect(dayLabel(now.subtract(const Duration(days: 1))), 'Yesterday');
+    expect(monthLabel(DateTime(2026, 3, 1)), 'Mar 2026');
+    expect(startOfMonth(DateTime(2026, 3, 17)), DateTime(2026, 3, 1));
+  });
+
+  test('model copyWith keeps or overrides the right fields', () {
+    const cat = TxCategory(
+      id: 1,
+      name: 'Food',
+      type: TxnType.expense,
+      budget: 5000,
+    );
+    expect(cat.copyWith(name: 'Dining').budget, 5000);
+    expect(cat.copyWith(clearBudget: true).budget, isNull);
+
+    const acc = Account(id: 2, name: 'Cash', openingBalance: 100);
+    expect(acc.copyWith(openingBalance: 250).name, 'Cash');
+    expect(acc.toMap()['opening_balance'], 100);
+  });
+}

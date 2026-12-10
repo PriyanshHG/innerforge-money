@@ -1,0 +1,175 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:innerforge_money/data/db.dart';
+import 'package:innerforge_money/models.dart';
+import 'package:innerforge_money/screens/shell.dart';
+import 'package:innerforge_money/screens/txn_editor.dart';
+import 'package:innerforge_money/state.dart';
+import 'package:innerforge_money/theme/theme.dart';
+import 'package:provider/provider.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+/// Boots the real widget tree against a real SQLite file and drives the UI the
+/// way a user would. `tester.runAsync` is used wherever real IO is involved.
+void main() {
+  late Directory tmp;
+  late AppState state;
+
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  });
+
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('innerforge_widget');
+    await Db.instance.close();
+    await Db.instance.openTestDb('${tmp.path}/test.db');
+    state = AppState();
+    await state.init();
+  });
+
+  tearDown(() async {
+    await Db.instance.close();
+    await tmp.delete(recursive: true);
+  });
+
+  Future<void> pumpApp(WidgetTester tester) async {
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppState>.value(
+        value: state,
+        child: MaterialApp(theme: buildTheme(0), home: const AppShell()),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+
+  testWidgets('home shell renders the balance hero and empty month',
+      (tester) async {
+    await tester.runAsync(() async {
+      await pumpApp(tester);
+      expect(find.text('InnerForge'), findsOneWidget);
+      expect(find.text('TOTAL BALANCE'), findsOneWidget);
+      expect(find.text('No records this month'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+  });
+
+  testWidgets('every tab opens without throwing', (tester) async {
+    await tester.runAsync(() async {
+      await pumpApp(tester);
+      for (final label in ['Analysis', 'Budget', 'Accounts', 'Settings']) {
+        await tester.tap(find.text(label).last);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+      expect(tester.takeException(), isNull);
+      expect(find.text('Version 1.0.0 · fully offline'), findsOneWidget);
+    });
+  });
+
+  testWidgets('tabs are built lazily, not all at start', (tester) async {
+    await tester.runAsync(() async {
+      await pumpApp(tester);
+      // Settings has not been visited yet, so its footer must not exist.
+      expect(find.text('Version 1.0.0 · fully offline'), findsNothing);
+      await tester.tap(find.text('Settings').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(find.text('Version 1.0.0 · fully offline'), findsOneWidget);
+    });
+  });
+
+  testWidgets('add-record flow persists to the database and updates home',
+      (tester) async {
+    await tester.runAsync(() async {
+      await pumpApp(tester);
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('New record'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).first, '249');
+      await tester.pump();
+      await tester.tap(find.text('Bills'));
+      await tester.pump();
+
+      await tester.tap(find.text('Add record'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+      final stored = await Db.instance.getTxns();
+      expect(stored, hasLength(1));
+      expect(stored.single.amount, 249);
+      expect(stored.single.type, TxnType.expense);
+      expect(state.totalBalance, -249);
+    });
+  });
+
+  testWidgets('a zero amount is rejected and nothing is written',
+      (tester) async {
+    await tester.runAsync(() async {
+      await pumpApp(tester);
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+
+      await tester.tap(find.text('Add record'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(find.text('Enter an amount greater than zero'), findsOneWidget);
+      expect(await Db.instance.getTxns(), isEmpty);
+      expect(find.byType(TxnEditorScreen), findsOneWidget);
+    });
+  });
+
+  testWidgets('income raises the balance and the month income stat',
+      (tester) async {
+    await tester.runAsync(() async {
+      await pumpApp(tester);
+      final accounts = await Db.instance.getAccounts();
+      final cats = await Db.instance.getCategories();
+      final salary = cats.firstWhere((c) => c.name == 'Salary');
+
+      await state.saveTxn(Txn(
+        type: TxnType.income,
+        amount: 5000,
+        date: DateTime.now(),
+        categoryId: salary.id!,
+        accountId: accounts.first.id!,
+        note: 'salary',
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(state.totalBalance, 5000);
+      expect(find.textContaining('5,000'), findsWidgets);
+    });
+  });
+
+  testWidgets('passcode gate: wrong pin rejected, right pin accepted',
+      (tester) async {
+    await tester.runAsync(() async {
+      await state.enablePasscode('4821');
+      expect(state.verifyPin('0000'), isFalse);
+      expect(state.verifyPin('4821'), isTrue);
+      await state.disablePasscode();
+      expect(state.settings.passcodeEnabled, isFalse);
+    });
+  });
+
+  testWidgets('theme switch changes the active palette', (tester) async {
+    await tester.runAsync(() async {
+      await pumpApp(tester);
+      await state.setTheme(4);
+      await tester.pump();
+      expect(state.settings.themeIndex, 4);
+      expect(kPalettes[4].brightness, Brightness.dark);
+    });
+  });
+}

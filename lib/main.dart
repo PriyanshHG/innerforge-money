@@ -1,0 +1,69 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+import 'screens/passcode_screen.dart';
+import 'screens/shell.dart';
+import 'state.dart';
+import 'theme/theme.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => AppState()..init(),
+      child: const InnerForgeApp(),
+    ),
+  );
+}
+
+class InnerForgeApp extends StatelessWidget {
+  const InnerForgeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final themeIndex = context.select<AppState, int>(
+      (s) => s.settings.themeIndex,
+    );
+
+    return MaterialApp(
+      title: 'InnerForge Money',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(themeIndex),
+      themeMode: kPalettes[themeIndex].brightness == Brightness.dark
+          ? ThemeMode.dark
+          : ThemeMode.light,
+      home: const LockGate(),
+    );
+  }
+}
+
+/// Shows the PIN screen when a passcode is enabled, otherwise the app shell.
+class LockGate extends StatefulWidget {
+  const LockGate({super.key});
+
+  @override
+  State<LockGate> createState() => _LockGateState();
+}
+
+class _LockGateState extends State<LockGate> {
+  bool _unlocked = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.watch<AppState>();
+
+    if (app.loading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (app.settings.passcodeEnabled && !_unlocked) {
+      return LockScreen(onUnlocked: () => setState(() => _unlocked = true));
+    }
+
+    return const AppShell();
+  }
+}

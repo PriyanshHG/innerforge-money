@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>InnerForge Money — Bazaar theme preview</title>
+<style>
+  :root{
+    --yellow:#F8CB46;
+    --yellow-soft:#FFF4D1;
+    --ink:#1C1C1C;
+    --ink-soft:#6B6B6B;
+    --green:#0C831F;
+    --red:#E02020;
+    --canvas:#F7F7F7;
+    --hairline:#EAEAEA;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    background:#e8e9ec;display:flex;align-items:center;justify-content:center;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink);padding:26px;gap:40px;flex-wrap:wrap;
+  }
+
+  /* ---------------- phone ---------------- */
+  .phone{
+    width:392px;height:812px;border-radius:42px;background:var(--canvas);
+    box-shadow:0 28px 64px rgba(15,20,30,.28), 0 0 0 9px #14161b, 0 0 0 11px #2b2f38;
+    position:relative;overflow:hidden;display:flex;flex-direction:column;flex:none;
+  }
+  .notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);
+    width:100px;height:21px;background:#14161b;border-radius:13px;z-index:60}
+  .status{height:42px;display:flex;align-items:flex-end;justify-content:space-between;
+    padding:0 24px 5px;font-size:11.5px;font-weight:700;z-index:55}
+
+  .view{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:96px;scrollbar-width:none}
+  .view::-webkit-scrollbar{display:none}
+  .view[hidden]{display:none}
+
+  /* ---------------- yellow header ---------------- */
+  .header{background:var(--yellow);border-radius:0 0 18px 18px;
+    padding:8px 16px 15px;color:var(--ink)}
+  .brandrow{display:flex;align-items:flex-start;justify-content:space-between}
+  .brandrow h1{margin:0;font-size:16px;font-weight:900;letter-spacing:.4px}
+  .brandrow small{display:block;font-size:10px;font-weight:600;margin-top:0px}
+  .badge{background:#fff;border-radius:8px;padding:5px 9px;display:flex;gap:4px;
+    align-items:center;font-size:10px;font-weight:800;letter-spacing:.5px}
+  .badge.saving{color:var(--green)}
+  .badge.over{color:var(--red)}
+
+  .search{margin-top:13px;background:#fff;border-radius:10px;height:44px;
+    display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer}
+  .search span{flex:1;font-size:13.5px;color:var(--ink-soft)}
+
+  .statstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .statpill{background:#fff;border:1px solid var(--hairline);border-radius:10px;padding:8px 10px}
+  .statpill .lbl{display:flex;align-items:center;gap:4px;font-size:10px;
+    font-weight:600;color:var(--ink-soft)}
+  .statpill .val{font-size:13.5px;font-weight:800;letter-spacing:-.3px;margin-top:3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* ---------------- strips ---------------- */
+  .strip{padding:20px 16px 10px;display:flex;align-items:center;justify-content:space-between}
+  .strip h2{margin:0;font-size:15px;font-weight:800;letter-spacing:-.3px}
+  .strip a{display:flex;align-items:center;gap:2px;font-size:12px;font-weight:700;
+    color:var(--green);cursor:pointer}
+
+  .hscroll{display:flex;gap:8px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+  .hscroll::-webkit-scrollbar{display:none}
+
+  /* account chip */
+  .accchip{background:#fff;border:1px solid var(--hairline);border-radius:12px;
+    padding:11px;min-width:132px;flex:none;cursor:pointer}
+  .accchip .top{display:flex;align-items:center;gap:6px}
+  .accchip .ic{width:24px;height:24px;border-radius:7px;background:var(--yellow-soft);
+    display:grid;place-items:center;font-size:13px}
+  .accchip b{font-size:11.5px;font-weight:700}
+  .accchip .bal{font-size:14.5px;font-weight:800;letter-spacing:-.4px;margin-top:9px}
+  .accchip .bal.neg{color:var(--red)}
+
+  /* quick actions */
+  .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px}
+  .qa{background:#fff;border:1px solid var(--hairline);border-radius:14px;
+    padding:12px;cursor:pointer;transition:transform .12s}
+  .qa:active{transform:scale(.97)}
+  .qa .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+    font-size:17px;margin-bottom:10px}
+  .qa b{display:block;font-size:13px;font-weight:700;letter-spacing:-.1px}
+  .qa small{display:block;font-size:10.5px;color:var(--ink-soft);margin-top:1px}
+
+  /* category shortcuts */
+  .catscroller{display:flex;gap:2px;overflow-x:auto;padding:0 6px;scrollbar-width:none}
+  .catscroller::-webkit-scrollbar{display:none}
+  .shortcut{width:62px;flex:none;text-align:center;cursor:pointer;padding-bottom:2px}
+  .shortcut .box{width:52px;height:52px;border-radius:14px;margin:0 auto;
+    display:grid;place-items:center;font-size:23px}
+  .shortcut span{display:block;font-size:11px;font-weight:600;margin-top:6px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* month row */
+  .monthrow{margin:20px 16px 0;background:#fff;border:1px solid var(--hairline);
+    border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:8px}
+  .monthrow b{font-size:13px;font-weight:800}
+  .monthrow .saved{margin-left:auto;font-size:11.5px;font-weight:700}
+  .monthsw{display:flex;align-items:center;justify-content:center;gap:4px;margin:10px 0 0}
+  .monthsw button{width:32px;height:30px;border:0;background:transparent;border-radius:9px;
+    cursor:pointer;font-size:16px;color:var(--ink-soft)}
+  .monthsw button:disabled{opacity:.25}
+  .monthsw span{font-size:12.5px;font-weight:750;min-width:124px;text-align:center}
+
+  /* budget cards */
+  .budgetcard{width:168px;flex:none;background:#fff;border:1px solid var(--hairline);
+    border-radius:14px;padding:12px;display:flex;flex-direction:column;
+    justify-content:space-between;min-height:96px}
+  .budgetcard.over{border-color:rgba(224,32,32,.5)}
+  .budgetcard .top{display:flex;align-items:center;gap:6px}
+  .budgetcard .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:14px}
+  .budgetcard b{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
+  .budgetcard .fig{font-size:11px;font-weight:600;color:var(--ink-soft);margin:8px 0 6px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .track{height:5px;border-radius:99px;background:var(--hairline);overflow:hidden}
+  .track i{display:block;height:100%;border-radius:99px}
+
+  /* list rows */
+  .listcard{margin:0 16px;background:#fff;border:1px solid var(--hairline);
+    border-radius:14px;padding:2px 8px}
+  .row{display:flex;align-items:center;gap:11px;padding:11px 4px}
+  .row + .row{border-top:1px solid var(--hairline)}
+  .row .tint{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:16px;flex:none}
+  .row .mid{flex:1;min-width:0}
+  .row .mid b{display:block;font-size:14px;font-weight:650;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .mid small{display:block;font-size:11.5px;color:var(--ink-soft);margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .amt{font-size:14px;font-weight:800;letter-spacing:-.2px}
+  .row .amt.up{color:var(--green)}
+
+  .empty{margin:0 16px;background:#fff;border:1px solid var(--hairline);border-radius:14px;
+    padding:28px 20px;text-align:center}
+  .empty .circle{width:56px;height:56px;border-radius:50%;background:var(--yellow-soft);
+    display:grid;place-items:center;margin:0 auto 12px;font-size:24px}
+  .empty b{font-size:14.5px}
+  .empty p{font-size:12px;color:var(--ink-soft);margin:5px 0 14px}
+  .cta{background:var(--yellow);border:0;border-radius:9px;padding:10px 16px;
+    font-family:inherit;font-size:13px;font-weight:800;color:var(--ink);cursor:pointer}
+
+  /* ---------------- analysis ---------------- */
+  .panel{margin:0 16px;background:#fff;border:1px solid var(--hairline);border-radius:14px;padding:14px}
+  .seg{display:flex;gap:6px;padding:0 16px}
+  .seg button{flex:1;border:1px solid var(--hairline);background:#fff;border-radius:9px;
+    padding:8px 0;font-family:inherit;font-size:12px;font-weight:700;color:var(--ink-soft);cursor:pointer}
+  .seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .bars{display:flex;align-items:flex-end;justify-content:space-around;height:150px;
+    gap:6px;position:relative;margin-top:6px}
+  .bars .gl{position:absolute;left:0;right:0;height:1px;background:var(--hairline)}
+  .bcol{display:flex;align-items:flex-end;gap:3px;height:100%;justify-content:center;flex:1}
+  .bcol i{width:7px;border-radius:3px 3px 0 0}
+  .bcol i.inc{background:var(--green)}
+  .bcol i.exp{background:var(--red)}
+  .xlab{display:flex;justify-content:space-around;margin-top:6px}
+  .xlab span{font-size:9.5px;font-weight:700;color:var(--ink-soft)}
+  .legend{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:11px;color:var(--ink-soft)}
+  .legend i{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}
+
+  .donutwrap{display:flex;justify-content:center;margin:4px 0 14px}
+  .donut{width:140px;height:140px;border-radius:50%;position:relative}
+  .donut::after{content:"";position:absolute;inset:30px;border-radius:50%;background:#fff}
+  .catrow{display:flex;align-items:center;gap:9px;font-size:12.5px;padding:5px 0}
+  .catrow .sw{width:9px;height:9px;border-radius:3px}
+  .catrow .nm{flex:1}
+  .catrow .pc{font-size:11.5px;font-weight:700;color:var(--ink-soft)}
+  .catrow .vl{font-weight:800}
+
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:4px}
+  .cal .wd{font-size:9.5px;font-weight:800;color:var(--ink-soft);text-align:center;padding-bottom:3px}
+  .cal .d{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:11px;
+    font-weight:600;background:#F2F2F2;position:relative}
+  .cal .d.today{box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .cal .d .inc{position:absolute;top:3px;right:3px;width:4px;height:4px;border-radius:50%;background:var(--green)}
+
+  /* ---------------- budget / accounts / settings ---------------- */
+  .bigbox{margin:8px 16px 0;background:var(--yellow);border-radius:16px;padding:16px}
+  .bigbox .lbl{font-size:11px;font-weight:700;opacity:.75}
+  .bigbox .big{font-size:28px;font-weight:900;letter-spacing:-1px;margin:4px 0 12px}
+  .bigbox .track{background:rgba(28,28,28,.15)}
+  .bigbox .foot{font-size:11.5px;font-weight:600;margin-top:8px;opacity:.8}
+
+  .setrow{display:flex;align-items:center;gap:12px;padding:13px 12px}
+  .setrow + .setrow{border-top:1px solid var(--hairline)}
+  .setrow .ic{width:30px;height:30px;border-radius:9px;background:var(--yellow-soft);
+    display:grid;place-items:center;font-size:14px}
+  .setrow .mid{flex:1}
+  .setrow b{display:block;font-size:13.5px;font-weight:650}
+  .setrow small{font-size:11.5px;color:var(--ink-soft)}
+  .chev{color:#C4C4C4;font-size:15px}
+
+  /* ---------------- nav + fab ---------------- */
+  .nav{position:absolute;left:0;right:0;bottom:0;height:74px;background:#fff;
+    border-top:1px solid var(--hairline);display:grid;grid-template-columns:repeat(5,1fr);
+    padding-bottom:8px;z-index:40}
+  .nav button{border:0;background:transparent;font-family:inherit;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    font-size:9.5px;font-weight:700;color:rgba(28,28,28,.55);cursor:pointer;padding-top:7px}
+  .nav button .g{font-size:19px;line-height:1}
+  .nav button.on{color:var(--ink)}
+  .nav button.on .g{background:var(--yellow-soft);border-radius:8px;padding:2px 9px}
+
+  .fab{position:absolute;right:16px;bottom:88px;border:0;background:var(--yellow);
+    color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;
+    padding:13px 18px;border-radius:12px;display:flex;align-items:center;gap:7px;
+    box-shadow:0 8px 20px rgba(0,0,0,.16);z-index:45}
+
+  /* ---------------- sheet ---------------- */
+  .scrim{position:absolute;inset:0;background:rgba(10,14,22,.42);opacity:0;
+    pointer-events:none;transition:opacity .2s;z-index:70;border-radius:42px}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;
+    border-radius:20px 20px 42px 42px;padding:8px 18px 20px;transform:translateY(103%);
+    transition:transform .25s cubic-bezier(.3,.8,.3,1);z-index:80;max-height:80%;overflow-y:auto}
+  .sheet.on{transform:translateY(0)}
+  .grab{width:36px;height:4px;border-radius:99px;background:var(--hairline);margin:2px auto 14px}
+  .sheet h3{margin:0 0 12px;font-size:16px;font-weight:800;letter-spacing:-.3px}
+  .seg2{display:flex;border:1px solid var(--hairline);border-radius:10px;overflow:hidden}
+  .seg2 button{flex:1;border:0;background:#fff;font-family:inherit;font-size:12.5px;
+    font-weight:700;padding:9px 0;color:var(--ink-soft);cursor:pointer}
+  .seg2 button.on{background:var(--yellow);color:var(--ink)}
+  .amountbox{display:flex;align-items:center;gap:8px;border:1px solid var(--hairline);
+    border-radius:12px;padding:10px 14px;margin-top:14px}
+  .amountbox span{font-size:20px;font-weight:700;color:var(--ink-soft)}
+  .amountbox input{border:0;outline:none;font-family:inherit;font-size:28px;font-weight:900;
+    letter-spacing:-1px;width:100%;color:var(--ink)}
+  .lbl2{font-size:12px;font-weight:800;margin:16px 0 8px}
+  .catwrap{display:flex;flex-wrap:wrap;gap:7px}
+  .catchip{border:1px solid var(--hairline);background:#fff;border-radius:10px;
+    padding:8px 11px;font-size:12.5px;font-weight:600;cursor:pointer;
+    display:flex;align-items:center;gap:6px}
+  .catchip.on{border-color:var(--ink);background:var(--yellow-soft);font-weight:800}
+  .field{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--hairline);
+    border-radius:12px;padding:13px;font-size:13.5px;font-weight:600;margin-top:10px}
+  .savebtn{width:100%;margin-top:16px;border:0;border-radius:10px;background:var(--yellow);
+    color:var(--ink);font-family:inherit;font-size:15px;font-weight:800;padding:14px;cursor:pointer}
+
+  /* first-run account picker */
+  .pickrow{display:flex;align-items:center;gap:12px;border:1px solid var(--hairline);
+    border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
+  .pickrow.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .pickrow .ic{width:34px;height:34px;border-radius:10px;background:var(--yellow-soft);
+    display:grid;place-items:center;font-size:17px}
+  .pickrow b{flex:1;font-size:14px;font-weight:650}
+  .pickrow .tick{font-size:17px;color:#D8D8D8}
+  .pickrow.on .tick{color:var(--green)}
+
+  /* ---------------- side panel ---------------- */
+  .side{max-width:330px}
+  .side .brandrow2{display:flex;align-items:center;gap:12px}
+  .side .logo{width:46px;height:46px;border-radius:14px;background:var(--yellow);
+    display:grid;place-items:center;font-weight:900;font-size:18px;
+    box-shadow:0 8px 18px rgba(248,203,70,.5)}
+  .side h2{margin:0;font-size:19px;letter-spacing:-.4px}
+  .side p{font-size:13px;line-height:1.6;color:#555c66;margin:10px 0 0}
+  .side ul{padding-left:18px;font-size:12.5px;line-height:1.95;color:#555c66;margin:14px 0 0}
+  .note{margin-top:18px;font-size:11.5px;line-height:1.6;color:#555c66;
+    border-left:2px solid #cfd3da;padding-left:12px}
+  .toggle{display:flex;align-items:center;justify-content:space-between;margin-top:18px;
+    font-size:12.5px;font-weight:700}
+
+  @media (max-width:880px){.side{max-width:392px;order:2}}
+</style>
+</head>
+<body>
+
+<div class="phone" id="phone">
+  <div class="notch"></div>
+  <div class="status"><span>9:41</span><span>▮▮▮ &nbsp;WiFi&nbsp; 100%</span></div>
+
+  <!-- ================= HOME ================= -->
+  <div class="view" id="v-home">
+    <div class="header">
+      <div class="brandrow">
+        <div>
+          <h1>INNERFORGE</h1>
+          <small>money, in one place</small>
+        </div>
+        <div class="badge saving" id="savingBadge">🌱 SAVING</div>
+      </div>
+
+      <div class="search" onclick="go('records')">
+        <span>🔍</span><span style="flex:1">Search expenses, notes…</span><span>🎙️</span>
+      </div>
+
+      <div class="statstrip">
+        <div class="statpill">
+          <div class="lbl">↙ Income</div>
+          <div class="val" id="hIncome">₹0</div>
+        </div>
+        <div class="statpill">
+          <div class="lbl">↗ Spent</div>
+          <div class="val" id="hExpense">₹0</div>
+        </div>
+        <div class="statpill">
+          <div class="lbl">👛 Balance</div>
+          <div class="val" id="hBalance">₹0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="strip"><h2>Your accounts</h2><a onclick="go('accounts')">Manage ❯</a></div>
+    <div class="hscroll" id="accStrip"></div>
+
+    <div class="strip"><h2>Add money movement</h2></div>
+    <div class="actions">
+      <div class="qa" onclick="openSheet('expense')">
+        <div class="ic" style="background:rgba(224,32,32,.13);color:var(--red)">↗</div>
+        <b>Expense</b><small>Money out</small>
+      </div>
+      <div class="qa" onclick="openSheet('income')">
+        <div class="ic" style="background:rgba(12,131,31,.13);color:var(--green)">↙</div>
+        <b>Income</b><small>Money in</small>
+      </div>
+      <div class="qa" onclick="openSheet('transfer')">
+        <div class="ic" style="background:rgba(22,104,227,.13);color:#1668E3">⇄</div>
+        <b>Transfer</b><small>Between</small>
+      </div>
+    </div>
+
+    <div class="strip"><h2>Quick add by category</h2></div>
+    <div class="catscroller" id="shortcuts"></div>
+
+    <div class="monthrow">
+      <span>📅</span><b id="monthName">—</b>
+      <span class="saved" id="savedFlag">Saved ₹0</span>
+    </div>
+    <div class="monthsw">
+      <button id="prevBtn" onclick="shiftMonth(-1)">‹</button>
+      <span id="monthBig">—</span>
+      <button id="nextBtn" onclick="shiftMonth(1)">›</button>
+    </div>
+
+    <div class="strip"><h2>Budgets running</h2><a onclick="go('budget')">Manage ❯</a></div>
+    <div class="hscroll" id="budgetCards"></div>
+
+    <div class="strip"><h2>Recent activity</h2><a onclick="go('records')">See all ❯</a></div>
+    <div class="listcard" id="recentList"></div>
+    <div style="height:12px"></div>
+  </div>
+
+  <!-- ================= RECORDS ================= -->
+  <div class="view" id="v-records" hidden>
+    <div class="strip"><h2>All records</h2><a onclick="go('home')">Home ❯</a></div>
+    <div class="seg">
+      <button class="on" onclick="setFilter(this,'all')">All</button>
+      <button onclick="setFilter(this,'expense')">Expenses</button>
+      <button onclick="setFilter(this,'income')">Income</button>
+    </div>
+    <div style="height:14px"></div>
+    <div class="listcard" id="recordsList"></div>
+  </div>
+
+  <!-- ================= ANALYSIS ================= -->
+  <div class="view" id="v-analysis" hidden>
+    <div class="strip"><h2>Analysis</h2></div>
+    <div class="seg" id="rangeSeg">
+      <button onclick="setRange(this,3)">3M</button>
+      <button class="on" onclick="setRange(this,6)">6M</button>
+      <button onclick="setRange(this,12)">1Y</button>
+    </div>
+    <div style="height:14px"></div>
+
+    <div class="panel">
+      <div style="font-size:12.5px;font-weight:800;margin-bottom:6px">Monthly flow</div>
+      <div class="bars" id="bars"></div>
+      <div class="xlab" id="xlab"></div>
+      <div class="legend">
+        <span><i style="background:var(--green)"></i>Income</span>
+        <span><i style="background:var(--red)"></i>Expense</span>
+      </div>
+    </div>
+
+    <div style="height:12px"></div>
+    <div class="panel">
+      <div style="font-size:12.5px;font-weight:800;margin-bottom:4px">Spending by category</div>
+      <div class="donutwrap"><div class="donut" id="donut"></div></div>
+      <div id="catList"></div>
+    </div>
+
+    <div style="height:12px"></div>
+    <div class="panel">
+      <div style="font-size:12.5px;font-weight:800;margin-bottom:8px">Calendar</div>
+      <div class="cal" id="cal"></div>
+    </div>
+    <div style="height:12px"></div>
+  </div>
+
+  <!-- ================= BUDGET ================= -->
+  <div class="view" id="v-budget" hidden>
+    <div class="strip"><h2>Budget planner</h2></div>
+    <div class="bigbox">
+      <div class="lbl">Remaining this month</div>
+      <div class="big" id="bRemaining">₹0</div>
+      <div class="track"><i id="bTrack" style="width:0%;background:var(--ink)"></i></div>
+      <div class="foot" id="bFoot"></div>
+    </div>
+    <div class="strip"><h2>Categories</h2></div>
+    <div class="panel" id="budgetList"></div>
+    <div style="height:12px"></div>
+  </div>
+
+  <!-- ================= ACCOUNTS ================= -->
+  <div class="view" id="v-accounts" hidden>
+    <div class="strip"><h2>Accounts</h2><a onclick="alert('New account sheet')">＋ Add</a></div>
+    <div class="bigbox" style="background:#fff;border:1px solid var(--hairline);border-radius:16px;margin:0 16px">
+      <div class="lbl" style="color:var(--ink-soft)">Combined balance</div>
+      <div class="big" id="aTotal" style="margin-bottom:0">₹0</div>
+    </div>
+    <div style="height:14px"></div>
+    <div style="padding:0 16px" id="accList"></div>
+  </div>
+
+  <!-- ================= SETTINGS ================= -->
+  <div class="view" id="v-settings" hidden>
+    <div class="strip"><h2>Settings</h2></div>
+    <div style="padding:0 16px">
+      <div class="panel" style="margin:0">
+        <div class="setrow"><div class="ic">💱</div><div class="mid"><b>Currency &amp; decimals</b><small>₹ · 2 decimals</small></div><span class="chev">❯</span></div>
+        <div class="setrow"><div class="ic">🎨</div><div class="mid"><b>Theme</b><small>Bazaar Yellow</small></div><span class="chev">❯</span></div>
+        <div class="setrow"><div class="ic">📅</div><div class="mid"><b>Week starts on</b><small>Monday</small></div><span class="chev">❯</span></div>
+      </div>
+      <div style="height:12px"></div>
+      <div class="panel" style="margin:0">
+        <div class="setrow"><div class="ic">💳</div><div class="mid"><b>Accounts</b><small id="setAccCount">3 accounts</small></div><span class="chev">❯</span></div>
+        <div class="setrow"><div class="ic">🏷️</div><div class="mid"><b>Categories</b><small>12 categories</small></div><span class="chev">❯</span></div>
+      </div>
+      <div style="height:12px"></div>
+      <div class="panel" style="margin:0">
+        <div class="setrow"><div class="ic">🔒</div><div class="mid"><b>Passcode lock</b><small>Ask for a PIN when the app opens</small></div><span class="chev">○</span></div>
+      </div>
+      <div style="height:12px"></div>
+      <div class="panel" style="margin:0">
+        <div class="setrow"><div class="ic">⬆️</div><div class="mid"><b>Backup to file</b><small>Portable JSON with everything inside</small></div><span class="chev">❯</span></div>
+        <div class="setrow"><div class="ic">📊</div><div class="mid"><b>Export CSV</b><small>Open in Excel or Sheets</small></div><span class="chev">❯</span></div>
+        <div class="setrow"><div class="ic">📄</div><div class="mid"><b>PDF statement</b><small>This month, print-ready</small></div><span class="chev">❯</span></div>
+        <div class="setrow"><div class="ic" style="background:#FFECEC">🗑️</div><div class="mid"><b style="color:var(--red)">Erase all data</b><small>Cannot be undone</small></div></div>
+      </div>
+      <div style="text-align:center;margin:24px 0 30px">
+        <div style="font-size:13px;font-weight:800">InnerForge Money</div>
+        <div style="font-size:11.5px;color:var(--ink-soft);margin-top:3px">Version 1.0.0 · fully offline</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="fab" id="fab" onclick="openSheet('expense')">＋ Add expense</button>
+
+  <div class="nav" id="nav">
+    <button class="on" data-t="home"><span class="g">◈</span>Home</button>
+    <button data-t="analysis"><span class="g">📈</span>Analysis</button>
+    <button data-t="budget"><span class="g">🐖</span>Budget</button>
+    <button data-t="accounts"><span class="g">👛</span>Accounts</button>
+    <button data-t="settings"><span class="g">⚙️</span>Settings</button>
+  </div>
+
+  <div class="scrim" id="scrim" onclick="closeSheet()"></div>
+
+  <!-- add record sheet -->
+  <div class="sheet" id="sheet">
+    <div class="grab"></div>
+    <h3>New record</h3>
+    <div class="seg2" id="typeSeg">
+      <button class="on" data-tp="expense">Expense</button>
+      <button data-tp="income">Income</button>
+      <button data-tp="transfer">Transfer</button>
+    </div>
+    <div class="amountbox">
+      <span>₹</span><input id="amt" inputmode="decimal" placeholder="0" />
+    </div>
+    <div class="lbl2">Category</div>
+    <div class="catwrap" id="sheetCats"></div>
+    <div class="field"><span>👛 Cash</span><span class="chev">❯</span></div>
+    <div class="field"><span>📅 Today · 9:41 AM</span><span class="chev">❯</span></div>
+    <button class="savebtn" onclick="saveTxn()">Add record</button>
+  </div>
+
+  <!-- first-run account picker -->
+  <div class="sheet" id="pickSheet">
+    <div class="grab"></div>
+    <h3>Where does your money live?</h3>
+    <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:16px">
+      Pick the accounts you want to track. You can add more later.
+    </div>
+    <div id="pickList"></div>
+    <button class="savebtn" onclick="finishPick()">Start tracking</button>
+  </div>
+</div>
+
+<!-- ================= SIDE ================= -->
+<div class="side">
+  <div class="brandrow2">
+    <div class="logo">IF</div>
+    <div>
+      <h2>InnerForge Money</h2>
+      <p style="margin:2px 0 0;font-size:11.5px">Bazaar theme · UI preview</p>
+    </div>
+  </div>
+
+  <p>Quick-commerce jaisa layout: <b>bright yellow header</b> with search, pill stats, dense bordered cards, quick-action tiles, circular category shortcuts, aur yellow CTA. Sab kuch ek hi thumb-reach zone mein.</p>
+
+  <div class="toggle">
+    <span>Pehla launch dikhao</span>
+    <button class="cta" style="padding:8px 12px;font-size:12px" onclick="openPick()">Account picker</button>
+  </div>
+
+  <ul>
+    <li>Yellow header + white search bar</li>
+    <li>Income / Spent / Balance pill strip</li>
+    <li>Horizontal account chips</li>
+    <li>3 quick-action tiles (Expense · Income · Transfer)</li>
+    <li>Circular category shortcuts (1-tap add)</li>
+    <li>Swipeable budget cards with progress</li>
+    <li>Yellow extended FAB + hairline bottom nav</li>
+    <li>First-run "where does your money live?" sheet</li>
+  </ul>
+
+  <div class="note">
+    Yeh same design Flutter mein bhi hai — <code>lib/widgets/bazaar.dart</code>,
+    <code>lib/theme/theme.dart</code> (Bazaar Yellow palette) aur naya
+    <code>home_screen.dart</code>. Baaki 6 themes pehle jaise hi rehte hain.
+  </div>
+</div>
+
+<script>
+/* ---------------- data ---------------- */
+const CATS = [
+  {n:'Food',      ic:'🍜', c:'#F2994A', b:8000},
+  {n:'Transport', ic:'🚌', c:'#2D9CDB', b:3000},
+  {n:'Shopping',  ic:'🛍️', c:'#BB6BD9', b:5000},
+  {n:'Bills',     ic:'📄', c:'#EB5757', b:4500},
+  {n:'Health',    ic:'❤️', c:'#27AE60', b:2000},
+  {n:'Fun',       ic:'🎉', c:'#F2C94C', b:2500},
+  {n:'Rent',      ic:'🏠', c:'#6FCF97', b:18000},
+  {n:'Other',     ic:'🏷️', c:'#828282', b:null}
+];
+let ACCOUNTS = [
+  {n:'Cash', ic:'💵', bal:4820},
+  {n:'Bank', ic:'🏦', bal:96450},
+  {n:'Card', ic:'💳', bal:-2340}
+];
+let TXNS = [];
+const now0 = new Date();
+function mk(daysAgo, cat, amt, note, type='expense'){
+  const d = new Date(now0); d.setDate(d.getDate()-daysAgo);
+  return {day:d.getDate(), month:d.getMonth(), year:d.getFullYear(),
+          cat, amt, note, type};
+}
+TXNS = [
+  mk(0,'Food',340,'Breakfast at Cafe Madras'),
+  mk(0,'Transport',120,'Auto to office'),
+  mk(1,'Shopping',2499,'Running shoes'),
+  mk(1,'Food',580,'Dinner with team'),
+  mk(2,'Bills',1299,'Mobile recharge'),
+  mk(2,'Fun',450,'Movie tickets'),
+  mk(3,'Health',760,'Pharmacy'),
+  mk(4,'Rent',18000,'November rent'),
+  mk(5,'Transport',340,'Metro top-up'),
+  mk(6,'Food',890,'Groceries'),
+  mk(7,'Fun',1200,'Concert'),
+  mk(8,'Shopping',1650,'Winter jacket'),
+  mk(9,'Bills',2200,'Electricity'),
+  mk(2,'Salary',85000,'Monthly salary','income'),
+  mk(9,'Business',12000,'Freelance project','income')
+];
+const HISTORY = [
+  {m:'Jun', inc:82000, exp:41000},
+  {m:'Jul', inc:86000, exp:38500},
+  {m:'Aug', inc:81000, exp:46200},
+  {m:'Sep', inc:92000, exp:39800},
+  {m:'Oct', inc:88000, exp:43500},
+  {m:'Nov', inc:85000, exp:37200}
+];
+
+const money = v => {
+  const neg = v < 0;
+  return (neg?'-':'')+'₹'+Math.abs(Math.round(v)).toLocaleString('en-IN');
+};
+let viewMonth = new Date(now0.getFullYear(), now0.getMonth(), 1);
+const inMonth = d => TXNS.filter(t=>t.month===d.getMonth() && t.year===d.getFullYear());
+const totals = list => list.reduce((a,t)=>({
+  inc: a.inc + (t.type==='income'?t.amt:0),
+  exp: a.exp + (t.type==='income'?0:t.amt)
+}), {inc:0, exp:0});
+
+/* ---------------- home ---------------- */
+function renderHome(){
+  const list = inMonth(viewMonth);
+  const {inc, exp} = totals(list);
+  const balance = ACCOUNTS.reduce((s,a)=>s+a.bal,0);
+
+  hIncome.textContent = money(inc);
+  hExpense.textContent = money(exp);
+  hBalance.textContent = money(balance);
+
+  const saved = inc - exp;
+  const badge = document.getElementById('savingBadge');
+  badge.className = 'badge ' + (saved >= 0 ? 'saving' : 'over');
+  badge.textContent = saved >= 0 ? '🌱 SAVING' : '⚠ OVER';
+
+  accStrip.innerHTML = ACCOUNTS.map(a=>`
+    <div class="accchip" onclick="go('accounts')">
+      <div class="top"><div class="ic">${a.ic}</div><b>${a.n}</b></div>
+      <div class="bal ${a.bal<0?'neg':''}">${money(a.bal)}</div>
+    </div>`).join('');
+
+  shortcuts.innerHTML = CATS.slice(0,8).map(c=>`
+    <div class="shortcut" onclick="openSheet('expense','${c.n}')">
+      <div class="box" style="background:${c.c}22;color:${c.c}">${c.ic}</div>
+      <span>${c.n}</span>
+    </div>`).join('');
+
+  monthName.textContent = viewMonth.toLocaleString('en-US',{month:'short', year:'numeric'});
+  monthBig.textContent = viewMonth.toLocaleString('en-US',{month:'long', year:'numeric'});
+  const sf = document.getElementById('savedFlag');
+  sf.textContent = saved >= 0 ? 'Saved ' + money(saved) : 'Over by ' + money(-saved);
+  sf.style.color = saved >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('nextBtn').disabled =
+    new Date(viewMonth.getFullYear(), viewMonth.getMonth()+1, 1) >
+    new Date(now0.getFullYear(), now0.getMonth(), 1);
+
+  const spent = {};
+  list.filter(t=>t.type!=='income').forEach(t=>spent[t.cat]=(spent[t.cat]||0)+t.amt);
+  const withB = CATS.filter(c=>c.b).map(c=>({...c, spent:spent[c.n]||0}))
+                     .sort((a,b)=>b.spent/b.b - a.spent/a.b).slice(0,3);
+  budgetCards.innerHTML = withB.map(c=>{
+    const ratio = c.spent/c.b;
+    const over = ratio>1;
+    const col = over ? 'var(--red)' : ratio>.85 ? '#B47B00' : 'var(--green)';
+    return `<div class="budgetcard ${over?'over':''}">
+      <div class="top">
+        <div class="ic" style="background:${col}22;color:${col}">${c.ic}</div>
+        <b>${c.n}</b>
+      </div>
+      <div>
+        <div class="fig">${money(c.spent)} / ${money(c.b)}</div>
+        <div class="track"><i style="width:${Math.min(100,ratio*100)}%;background:${col}"></i></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const recent = list.slice(0,6);
+  recentList.innerHTML = recent.length ? recent.map(t=>{
+    const c = CATS.find(x=>x.n===t.cat) || {ic:'🏷️',c:'#828282'};
+    const isInc = t.type==='income';
+    return `<div class="row" onclick="openSheet('expense')">
+      <div class="tint" style="background:${c.c}1F">${c.ic}</div>
+      <div class="mid"><b>${t.cat}</b><small>${t.note||'No note'}</small></div>
+      <div class="amt ${isInc?'up':''}">${isInc?'+':'-'}${money(t.amt)}</div>
+    </div>`;
+  }).join('') : `<div class="empty">
+      <div class="circle">🧾</div>
+      <b>No records this month</b>
+      <p>Tap add to start tracking.</p>
+      <button class="cta" onclick="openSheet('expense')">Add record</button>
+    </div>`;
+}
+
+/* ---------------- records ---------------- */
+let recFilter='all';
+function renderRecords(){
+  const list = inMonth(now0).filter(t=>recFilter==='all'||t.type===recFilter);
+  recordsList.innerHTML = list.length ? list.map(t=>{
+    const c = CATS.find(x=>x.n===t.cat)||{ic:'🏷️',c:'#828282'};
+    const isInc = t.type==='income';
+    return `<div class="row">
+      <div class="tint" style="background:${c.c}1F">${c.ic}</div>
+      <div class="mid"><b>${t.cat}</b><small>${t.note||'No note'}</small></div>
+      <div class="amt ${isInc?'up':''}">${isInc?'+':'-'}${money(t.amt)}</div>
+    </div>`;
+  }).join('') : `<div style="padding:20px;text-align:center;font-size:12.5px;color:var(--ink-soft)">Nothing here</div>`;
+}
+
+/* ---------------- analysis ---------------- */
+function renderAnalysis(range=6){
+  const live = totals(inMonth(now0));
+  let hist = HISTORY.slice(-range);
+  if (range===6) hist = hist.slice(0,-1).concat([{m:'Now', inc:live.inc, exp:live.exp}]);
+  const max = Math.max(...hist.flatMap(h=>[h.inc,h.exp]),1)*1.15;
+  bars.innerHTML = [0.25,0.5,0.75,1].map(p=>`<div class="gl" style="bottom:${p*100}%"></div>`).join('') +
+    hist.map(h=>`<div class="bcol">
+      <i class="inc" style="height:${h.inc/max*100}%"></i>
+      <i class="exp" style="height:${h.exp/max*100}%"></i>
+    </div>`).join('');
+  xlab.innerHTML = hist.map(h=>`<span>${h.m}</span>`).join('');
+
+  const spent = {};
+  inMonth(now0).filter(t=>t.type!=='income').forEach(t=>spent[t.cat]=(spent[t.cat]||0)+t.amt);
+  const items = CATS.filter(c=>spent[c.n]).map(c=>({...c, amt:spent[c.n]})).sort((a,b)=>b.amt-a.amt);
+  const total = items.reduce((s,i)=>s+i.amt,0)||1;
+  let acc=0;
+  donut.style.background = items.length ? 'conic-gradient(' + items.map(i=>{
+    const from=acc/total*360; acc+=i.amt;
+    return `${i.c} ${from.toFixed(1)}deg ${(acc/total*360).toFixed(1)}deg`;
+  }).join(', ') + ')' : '#eee';
+  catList.innerHTML = items.slice(0,6).map(i=>`
+    <div class="catrow">
+      <span class="sw" style="background:${i.c}"></span>
+      <span class="nm">${i.n}</span>
+      <span class="pc">${Math.round(i.amt/total*100)}%</span>
+      <span class="vl">${money(i.amt)}</span>
+    </div>`).join('');
+  renderCalendar();
+}
+function renderCalendar(){
+  const y=now0.getFullYear(), m=now0.getMonth();
+  const days = new Date(y,m+1,0).getDate();
+  const lead = (new Date(y,m,1).getDay()+6)%7;
+  const per={};
+  inMonth(now0).forEach(t=>{
+    per[t.day]=per[t.day]||{inc:0,exp:0};
+    t.type==='income' ? per[t.day].inc += t.amt : per[t.day].exp += t.amt;
+  });
+  const maxExp = Math.max(...Object.values(per).map(p=>p.exp),1);
+  let h = ['M','T','W','T','F','S','S'].map(d=>`<div class="wd">${d}</div>`).join('');
+  for(let i=0;i<lead;i++) h += '<div></div>';
+  for(let d=1;d<=days;d++){
+    const p=per[d], inten=p?p.exp/maxExp:0;
+    const bg = p ? `background:rgba(224,32,32,${(0.1+inten*0.55).toFixed(2)});color:${inten>0.55?'#fff':'var(--ink)'};` : '';
+    h += `<div class="d ${d===now0.getDate()?'today':''}" style="${bg}">${d}
+      ${p&&p.inc?'<span class="inc"></span>':''}</div>`;
+  }
+  cal.innerHTML = h;
+}
+
+/* ---------------- budget ---------------- */
+function renderBudget(){
+  const spent={};
+  inMonth(now0).forEach(t=>{ if(t.type!=='income') spent[t.cat]=(spent[t.cat]||0)+t.amt; });
+  const withB = CATS.filter(c=>c.b);
+  const totB = withB.reduce((s,c)=>s+c.b,0);
+  const totS = withB.reduce((s,c)=>s+(spent[c.n]||0),0);
+  bRemaining.textContent = money(totB-totS);
+  bRemaining.style.color = totB-totS<0 ? 'var(--red)' : 'var(--ink)';
+  bTrack.style.width = Math.min(100,totS/totB*100)+'%';
+  bFoot.textContent = `${money(totS)} spent of ${money(totB)}`;
+
+  budgetList.innerHTML = CATS.map(c=>{
+    const s = spent[c.n]||0;
+    const hasB = !!c.b;
+    const ratio = hasB ? s/c.b : 0;
+    const col = hasB ? (ratio>1?'var(--red)':ratio>.85?'#B47B00':c.c) : c.c;
+    return `<div style="padding:11px 12px;border-bottom:1px solid var(--hairline)">
+      <div style="display:flex;align-items:center;gap:11px">
+        <div style="width:34px;height:34px;border-radius:10px;background:${col}1F;color:${col};
+          display:grid;place-items:center;font-size:15px">${c.ic}</div>
+        <div style="flex:1">
+          <div style="font-size:13.5px;font-weight:650">${c.n}</div>
+          <div style="font-size:11.5px;color:var(--ink-soft);margin-top:2px">
+            ${hasB ? money(s)+' of '+money(c.b) : money(s)+' · no budget set'}</div>
+        </div>
+        <div style="color:#C4C4C4;font-size:16px">＋</div>
+      </div>
+      ${hasB ? `<div class="track" style="margin-top:8px">
+        <i style="width:${Math.min(100,ratio*100)}%;background:${col}"></i></div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+/* ---------------- accounts ---------------- */
+function renderAccounts(){
+  aTotal.textContent = money(ACCOUNTS.reduce((s,a)=>s+a.bal,0));
+  accList.innerHTML = ACCOUNTS.map(a=>`
+    <div style="display:flex;align-items:center;gap:12px;background:#fff;
+      border:1px solid var(--hairline);border-radius:14px;padding:13px;margin-bottom:9px">
+      <div style="width:38px;height:38px;border-radius:10px;background:var(--yellow-soft);
+        display:grid;place-items:center;font-size:17px">${a.ic}</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:750">${a.n}</div>
+        <div style="font-size:12px;font-weight:600;color:${a.bal<0?'var(--red)':'var(--ink-soft)'}">
+          ${money(a.bal)}</div>
+      </div>
+      <span style="color:#C4C4C4">🧾</span>
+      <span style="color:#C4C4C4">🗑️</span>
+    </div>`).join('');
+  document.getElementById('setAccCount').textContent = ACCOUNTS.length + ' accounts';
+}
+
+/* ---------------- sheet ---------------- */
+let sheetType='expense', sheetCat='Food';
+function openSheet(type='expense', cat=null){
+  if (type) { sheetType = type; }
+  if (cat) sheetCat = cat;
+  document.querySelectorAll('#typeSeg button').forEach(b=>
+    b.classList.toggle('on', b.dataset.tp===sheetType));
+  renderSheetCats();
+  scrim.classList.add('on');
+  sheet.classList.add('on');
+  setTimeout(()=>document.getElementById('amt').focus(), 240);
+}
+function closeSheet(){
+  scrim.classList.remove('on');
+  sheet.classList.remove('on');
+  pickSheet.classList.remove('on');
+  document.getElementById('amt').value='';
+}
+function renderSheetCats(){
+  sheetCats.innerHTML = CATS.map(c=>`
+    <div class="catchip ${c.n===sheetCat?'on':''}" onclick="pickCat('${c.n}')">
+      ${c.ic} ${c.n}</div>`).join('');
+}
+function pickCat(n){ sheetCat=n; renderSheetCats(); }
+function saveTxn(){
+  const v = parseFloat(document.getElementById('amt').value);
+  if (!v || v<=0){ alert('Enter an amount greater than zero'); return; }
+  TXNS.unshift({day:now0.getDate(), month:now0.getMonth(), year:now0.getFullYear(),
+    cat: sheetType==='transfer' ? 'Other' : sheetCat, amt:v, note:'',
+    type: sheetType==='income' ? 'income' : 'expense'});
+  closeSheet(); renderAll();
+  alert('Record added ✓  (preview — Flutter app mein SQLite mein save hota hai)');
+}
+
+/* ---------------- first run ---------------- */
+const PRESETS = [
+  {n:'Cash', ic:'💵', on:true},
+  {n:'Bank', ic:'🏦', on:true},
+  {n:'Card', ic:'💳', on:false},
+  {n:'UPI', ic:'📱', on:false},
+  {n:'Savings', ic:'🐖', on:false}
+];
+function openPick(){
+  document.getElementById('pickList').innerHTML = PRESETS.map((p,i)=>`
+    <div class="pickrow ${p.on?'on':''}" onclick="togglePick(${i})">
+      <div class="ic">${p.ic}</div><b>${p.n}</b><span class="tick">${p.on?'✓':'○'}</span>
+    </div>`).join('');
+  scrim.classList.add('on');
+  pickSheet.classList.add('on');
+}
+function togglePick(i){ PRESETS[i].on = !PRESETS[i].on; openPick(); }
+function finishPick(){
+  ACCOUNTS = PRESETS.filter(p=>p.on).map(p=>({
+    n:p.n, ic:p.ic, bal: p.n==='Cash'?4820 : p.n==='Bank'?96450 : p.n==='Card'?-2340 : 0
+  }));
+  closeSheet(); renderAll();
+  alert('Accounts ready ✓  yeh sheet sirf pehle launch pe aata hai');
+}
+
+/* ---------------- nav ---------------- */
+function go(tab){
+  ['home','records','analysis','budget','accounts','settings'].forEach(t=>{
+    const el = document.getElementById('v-'+t);
+    if (el) el.hidden = (t!==tab);
+  });
+  document.querySelectorAll('.nav button').forEach(b=>
+    b.classList.toggle('on', b.dataset.t===tab));
+  fab.style.display = (tab==='settings'||tab==='records') ? 'none' : 'flex';
+  if (tab==='records') renderRecords();
+  if (tab==='analysis') renderAnalysis(6);
+  if (tab==='budget') renderBudget();
+  if (tab==='accounts') renderAccounts();
+}
+document.querySelectorAll('.nav button').forEach(b=> b.onclick=()=>go(b.dataset.t));
+document.querySelectorAll('#typeSeg button').forEach(b=>{
+  b.onclick=()=>{ sheetType=b.dataset.tp;
+    document.querySelectorAll('#typeSeg button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); renderSheetCats(); };
+});
+function setRange(btn, r){
+  document.querySelectorAll('#rangeSeg button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on'); renderAnalysis(r);
+}
+function setFilter(btn, f){
+  btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on'); recFilter=f; renderRecords();
+}
+function shiftMonth(n){
+  const next = new Date(viewMonth.getFullYear(), viewMonth.getMonth()+n, 1);
+  if (next > new Date(now0.getFullYear(), now0.getMonth(), 1)) return;
+  viewMonth = next; renderHome();
+}
+
+function renderAll(){ renderHome(); renderRecords(); renderAnalysis(6); renderBudget(); renderAccounts(); }
+renderAll();
+setTimeout(openPick, 700);
+</script>
+</body>
+</html>
