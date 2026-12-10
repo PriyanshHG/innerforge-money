@@ -6,6 +6,7 @@ import 'package:innerforge_money/utils/format.dart';
 import 'package:innerforge_money/utils/icons.dart';
 import 'package:innerforge_money/widgets/common.dart';
 import 'package:innerforge_money/widgets/month_switcher.dart';
+import 'package:innerforge_money/widgets/page_background.dart';
 import 'package:innerforge_money/widgets/startup_loading_screen.dart';
 
 /// Light-weight widget checks: no database, no provider, so this compiles
@@ -44,7 +45,30 @@ void main() {
 
       expect(find.text('INNERFORGE'), findsOneWidget);
       expect(find.text('Preparing your dashboard'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(CustomPaint), findsWidgets);
+      expect(tester.takeException(), isNull);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('shared image background renders in light and dark modes',
+      (tester) async {
+    for (final theme in [0, 5]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(theme),
+          home: ForgePageBackground(
+            isDark: theme != 0,
+            child: const Scaffold(
+              backgroundColor: Colors.transparent,
+              body: Center(child: Text('page content')),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(find.text('page content'), findsOneWidget);
+      expect(find.byType(Image), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
     await tester.pumpWidget(const SizedBox.shrink());

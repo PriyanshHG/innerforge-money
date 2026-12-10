@@ -6,6 +6,7 @@ import 'screens/passcode_screen.dart';
 import 'screens/shell.dart';
 import 'state.dart';
 import 'theme/theme.dart';
+import 'widgets/page_background.dart';
 import 'widgets/startup_loading_screen.dart';
 
 void main() {
@@ -34,6 +35,10 @@ class InnerForgeApp extends StatelessWidget {
       theme: buildAppearanceTheme(isDark: false),
       darkTheme: buildAppearanceTheme(isDark: true),
       themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
+      builder: (_, child) => ForgePageBackground(
+        isDark: isDarkMode,
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: const LockGate(),
     );
   }

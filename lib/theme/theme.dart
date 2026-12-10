@@ -213,14 +213,15 @@ ThemeData buildAppearanceTheme({required bool isDark}) {
     useMaterial3: true,
     brightness: brightness,
     colorScheme: scheme,
-    scaffoldBackgroundColor: colors.canvas,
+    scaffoldBackgroundColor: Colors.transparent,
     canvasColor: colors.canvas,
     extensions: [colors],
     appBarTheme: AppBarTheme(
-      backgroundColor: colors.canvas,
+      backgroundColor: Colors.transparent,
       foregroundColor: colors.ink,
       elevation: 0,
       scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
       centerTitle: false,
       titleTextStyle: TextStyle(
         fontSize: 20,
