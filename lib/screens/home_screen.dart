@@ -105,177 +105,189 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: Scaffold(
         backgroundColor: colors.canvas,
-        body: RefreshIndicator(
-          color: colors.accent,
-          onRefresh: _load,
-          child: CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(
-                child: _Header(
-                  app: app,
-                  month: _month,
-                  saved: saved,
-                  income: income,
-                  expense: expense,
-                  onSearch: _search,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _HomeBackdropPainter(colors),
                 ),
               ),
-              SliverPadding(
-                padding: const EdgeInsets.only(bottom: 110),
-                sliver: SliverList(
-                  delegate: SliverChildListDelegate([
-                    StripHeader(
-                      title: 'Your accounts',
-                      action: 'Manage',
-                      onAction: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const AccountsScreen(),
-                        ),
-                      ),
-                    ),
-                    _AccountStrip(app: app),
-                    const StripHeader(title: 'Quick actions'),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: QuickActionTile(
-                              icon: Icons.north_east,
-                              label: 'Expense',
-                              subtitle: 'Money out',
-                              tint: colors.danger,
-                              onTap: () => _openEditor(),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: QuickActionTile(
-                              icon: Icons.south_west,
-                              label: 'Income',
-                              subtitle: 'Money in',
-                              tint: colors.success,
-                              onTap: () => _openEditor(type: TxnType.income),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: QuickActionTile(
-                              icon: Icons.swap_horiz,
-                              label: 'Transfer',
-                              subtitle: 'Between',
-                              tint: colors.transfer,
-                              onTap: () => _openEditor(type: TxnType.transfer),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (shortcuts.isNotEmpty) ...[
-                      const StripHeader(title: 'Quick add by category'),
-                      SizedBox(
-                        height: 84,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          itemCount: shortcuts.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 2),
-                          itemBuilder: (context, index) {
-                            final category = shortcuts[index];
-                            return CategoryShortcut(
-                              icon: iconForKey(category.icon),
-                              label: category.name,
-                              color: colorFromHex(category.colorHex),
-                              onTap: () => _openEditor(),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
-                    _MonthStrip(
+            ),
+            RefreshIndicator(
+              color: colors.accent,
+              onRefresh: _load,
+              child: CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: _Header(
                       app: app,
                       month: _month,
                       saved: saved,
-                      onMonthChanged: (month) {
-                        setState(() => _month = month);
-                        _load();
-                      },
+                      income: income,
+                      expense: expense,
+                      onSearch: _search,
                     ),
-                    if (budgetItems.isNotEmpty) ...[
-                      StripHeader(
-                        title: 'Budgets running',
-                        action: 'Manage',
-                        onAction: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const BudgetScreen(),
-                          ),
-                        ),
-                      ),
-                      _BudgetCards(items: budgetItems, app: app),
-                    ],
-                    StripHeader(
-                      title: 'Recent activity',
-                      action: 'See all',
-                      onAction: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const LedgerScreen(),
-                        ),
-                      ),
-                    ),
-                    if (_recent.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: colors.surface,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: colors.hairline),
-                          ),
-                          child: EmptyState(
-                            icon: Icons.receipt_long_outlined,
-                            title: 'No records this month',
-                            message:
-                                'Tap + to add your first expense or income.',
-                            action: FilledButton(
-                              onPressed: () => _openEditor(),
-                              child: const Text('Add record'),
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.only(bottom: 110),
+                    sliver: SliverList(
+                      delegate: SliverChildListDelegate([
+                        StripHeader(
+                          title: 'Your accounts',
+                          action: 'Manage',
+                          onAction: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const AccountsScreen(),
                             ),
                           ),
                         ),
-                      )
-                    else
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colors.surface,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: colors.hairline),
-                          ),
-                          child: Column(
+                        _AccountStrip(app: app),
+                        const StripHeader(title: 'Quick actions'),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Row(
                             children: [
-                              for (var index = 0; index < _recent.length; index++) ...[
-                                TxnTile(
-                                  txn: _recent[index],
-                                  onTap: () => _openEditor(txn: _recent[index]),
+                              Expanded(
+                                child: QuickActionTile(
+                                  icon: Icons.north_east,
+                                  label: 'Expense',
+                                  subtitle: 'Money out',
+                                  tint: colors.danger,
+                                  onTap: () => _openEditor(),
                                 ),
-                                if (index != _recent.length - 1)
-                                  const Divider(height: 1, indent: 54),
-                              ],
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: QuickActionTile(
+                                  icon: Icons.south_west,
+                                  label: 'Income',
+                                  subtitle: 'Money in',
+                                  tint: colors.success,
+                                  onTap: () => _openEditor(type: TxnType.income),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: QuickActionTile(
+                                  icon: Icons.swap_horiz,
+                                  label: 'Transfer',
+                                  subtitle: 'Between',
+                                  tint: colors.transfer,
+                                  onTap: () => _openEditor(type: TxnType.transfer),
+                                ),
+                              ),
                             ],
                           ),
                         ),
-                      ),
-                    const SizedBox(height: 8),
-                  ]),
-                ),
+                        if (shortcuts.isNotEmpty) ...[
+                          const StripHeader(title: 'Quick add by category'),
+                          SizedBox(
+                            height: 84,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              itemCount: shortcuts.length,
+                              separatorBuilder: (_, __) => const SizedBox(width: 2),
+                              itemBuilder: (context, index) {
+                                final category = shortcuts[index];
+                                return CategoryShortcut(
+                                  icon: iconForKey(category.icon),
+                                  label: category.name,
+                                  color: colorFromHex(category.colorHex),
+                                  onTap: () => _openEditor(),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                        _MonthStrip(
+                          app: app,
+                          month: _month,
+                          saved: saved,
+                          onMonthChanged: (month) {
+                            setState(() => _month = month);
+                            _load();
+                          },
+                        ),
+                        if (budgetItems.isNotEmpty) ...[
+                          StripHeader(
+                            title: 'Budgets running',
+                            action: 'Manage',
+                            onAction: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const BudgetScreen(),
+                              ),
+                            ),
+                          ),
+                          _BudgetCards(items: budgetItems, app: app),
+                        ],
+                        StripHeader(
+                          title: 'Recent activity',
+                          action: 'See all',
+                          onAction: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const LedgerScreen(),
+                            ),
+                          ),
+                        ),
+                        if (_recent.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: colors.surface,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: colors.hairline),
+                              ),
+                              child: EmptyState(
+                                icon: Icons.receipt_long_outlined,
+                                title: 'No records this month',
+                                message:
+                                    'Tap + to add your first expense or income.',
+                                action: FilledButton(
+                                  onPressed: () => _openEditor(),
+                                  child: const Text('Add record'),
+                                ),
+                              ),
+                            ),
+                          )
+                        else
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.surface,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: colors.hairline),
+                              ),
+                              child: Column(
+                                children: [
+                                  for (var index = 0; index < _recent.length; index++) ...[
+                                    TxnTile(
+                                      txn: _recent[index],
+                                      onTap: () => _openEditor(txn: _recent[index]),
+                                    ),
+                                    if (index != _recent.length - 1)
+                                      const Divider(height: 1, indent: 54),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                        const SizedBox(height: 8),
+                      ]),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => _openEditor(),
@@ -294,6 +306,60 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
+
+// ---------------------------------------------------------------------------
+// Home backdrop: a quiet red contour motif that adds depth without competing
+// with the account and transaction cards.
+// ---------------------------------------------------------------------------
+
+class _HomeBackdropPainter extends CustomPainter {
+  const _HomeBackdropPainter(this.colors);
+
+  final ForgeColors colors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+
+    final center = Offset(size.width * 1.08, size.height * 0.42);
+    final isDark = colors.isDark;
+
+    canvas.drawCircle(
+      center,
+      size.width * 0.34,
+      Paint()
+        ..color = colors.accent.withValues(alpha: isDark ? 0.07 : 0.045),
+    );
+
+    final contourPaint = Paint()
+      ..color = colors.accent.withValues(alpha: isDark ? 0.15 : 0.075)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    for (final radius in [0.19, 0.26, 0.33]) {
+      canvas.drawCircle(center, size.width * radius, contourPaint);
+    }
+
+    final dotPaint = Paint()
+      ..color = colors.accent.withValues(alpha: isDark ? 0.20 : 0.10);
+    for (var row = 0; row < 4; row++) {
+      for (var column = 0; column < 4; column++) {
+        canvas.drawCircle(
+          Offset(size.width - 24 - column * 13, size.height * 0.60 + row * 13),
+          1.2,
+          dotPaint,
+        );
+      }
+    }
+
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _HomeBackdropPainter oldDelegate) =>
+      oldDelegate.colors.isDark != colors.isDark ||
+      oldDelegate.colors.accent != colors.accent;
 }
 
 // ---------------------------------------------------------------------------
@@ -351,7 +417,7 @@ class _Header extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
