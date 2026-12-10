@@ -113,8 +113,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Image.asset(
                       'assets/brand/innerforge_mark.png',
-                      width: 34,
-                      height: 24,
+                      width: 30,
+                      height: 21,
                       fit: BoxFit.contain,
                       filterQuality: FilterQuality.medium,
                       semanticLabel: 'InnerForge logo',
@@ -365,7 +365,7 @@ class _Header extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
-                height: 58,
+                height: 54,
                 width: double.infinity,
                 child: Stack(
                   alignment: Alignment.center,
@@ -375,8 +375,8 @@ class _Header extends StatelessWidget {
                       children: [
                         Image.asset(
                           'assets/brand/innerforge_mark.png',
-                          width: 62,
-                          height: 42,
+                          width: 56,
+                          height: 38,
                           fit: BoxFit.contain,
                           filterQuality: FilterQuality.medium,
                           semanticLabel: 'InnerForge Money logo',

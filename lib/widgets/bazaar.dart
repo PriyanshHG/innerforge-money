@@ -405,103 +405,110 @@ class _AccountPickerSheetState extends State<AccountPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        4,
-        20,
-        MediaQuery.of(context).viewInsets.bottom + 20,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Where does your money live?',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.5,
-              color: Brand.ink,
-            ),
+    return SafeArea(
+      top: false,
+      left: false,
+      right: false,
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            4,
+            20,
+            MediaQuery.of(context).viewInsets.bottom + 20,
           ),
-          const SizedBox(height: 4),
-          const Text(
-            'Pick the accounts you want to track. You can add more later.',
-            style: TextStyle(fontSize: 12.5, color: Brand.inkSoft),
-          ),
-          const SizedBox(height: 18),
-          for (final preset in AccountPickerSheet.presets)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => setState(() {
-                  if (_selected.contains(preset.name)) {
-                    _selected.remove(preset.name);
-                  } else {
-                    _selected.add(preset.name);
-                  }
-                }),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: _selected.contains(preset.name)
-                          ? Brand.ink
-                          : kHairline,
-                      width: _selected.contains(preset.name) ? 1.4 : 1,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: Brand.yellowSoft,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Icon(preset.material,
-                            size: 18, color: Brand.ink),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          preset.name,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Brand.ink,
-                          ),
-                        ),
-                      ),
-                      Icon(
-                        _selected.contains(preset.name)
-                            ? Icons.check_circle
-                            : Icons.circle_outlined,
-                        size: 20,
-                        color: _selected.contains(preset.name)
-                            ? Brand.green
-                            : Brand.hairline,
-                      ),
-                    ],
-                  ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Where does your money live?',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                  color: Brand.ink,
                 ),
               ),
-            ),
-          const SizedBox(height: 8),
-          FilledButton(
-            onPressed: _selected.isEmpty
-                ? null
-                : () => widget.onDone(_selected.toList()),
-            child: Text('Start with ${_selected.length} account'
-                '${_selected.length == 1 ? '' : 's'}'),
+              const SizedBox(height: 4),
+              const Text(
+                'Pick the accounts you want to track. You can add more later.',
+                style: TextStyle(fontSize: 12.5, color: Brand.inkSoft),
+              ),
+              const SizedBox(height: 18),
+              for (final preset in AccountPickerSheet.presets)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => setState(() {
+                      if (_selected.contains(preset.name)) {
+                        _selected.remove(preset.name);
+                      } else {
+                        _selected.add(preset.name);
+                      }
+                    }),
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: _selected.contains(preset.name)
+                              ? Brand.ink
+                              : kHairline,
+                          width: _selected.contains(preset.name) ? 1.4 : 1,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: Brand.yellowSoft,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(preset.material,
+                                size: 18, color: Brand.ink),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              preset.name,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: Brand.ink,
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            _selected.contains(preset.name)
+                                ? Icons.check_circle
+                                : Icons.circle_outlined,
+                            size: 20,
+                            color: _selected.contains(preset.name)
+                                ? Brand.green
+                                : Brand.hairline,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 8),
+              FilledButton(
+                onPressed: _selected.isEmpty
+                    ? null
+                    : () => widget.onDone(_selected.toList()),
+                child: Text('Start with ${_selected.length} account'
+                    '${_selected.length == 1 ? '' : 's'}'),
+              ),
+              const SizedBox(height: 4),
+            ],
           ),
-          const SizedBox(height: 4),
-        ],
+        ),
       ),
     );
   }

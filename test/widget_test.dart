@@ -8,6 +8,7 @@ import 'package:innerforge_money/screens/shell.dart';
 import 'package:innerforge_money/screens/txn_editor.dart';
 import 'package:innerforge_money/state.dart';
 import 'package:innerforge_money/theme/theme.dart';
+import 'package:innerforge_money/widgets/bazaar.dart';
 import 'package:provider/provider.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -72,6 +73,32 @@ void main() {
         reason: 'Home owns its add action; the shell must not add a duplicate.',
       );
     });
+  });
+
+  testWidgets('account picker action stays above the bottom system inset',
+      (tester) async {
+    const bottomInset = 32.0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(
+            padding: EdgeInsets.only(bottom: bottomInset),
+            viewPadding: EdgeInsets.only(bottom: bottomInset),
+          ),
+          child: Scaffold(
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: AccountPickerSheet(onDone: (_) {}),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final screenHeight = tester.getSize(find.byType(Scaffold)).height;
+    final buttonBottom = tester.getRect(find.byType(FilledButton)).bottom;
+    expect(buttonBottom, lessThanOrEqualTo(screenHeight - bottomInset));
   });
 
   testWidgets('every tab opens without throwing', (tester) async {
