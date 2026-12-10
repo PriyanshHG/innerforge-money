@@ -83,7 +83,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 120));
       }
       expect(tester.takeException(), isNull);
-      expect(find.text('Version 1.0.0 · fully offline'), findsOneWidget);
+      expect(find.text('Version 1.0.0 · no in-app sync'), findsOneWidget);
     });
   });
 
@@ -91,11 +91,11 @@ void main() {
     await tester.runAsync(() async {
       await pumpApp(tester);
       // Settings has not been visited yet, so its footer must not exist.
-      expect(find.text('Version 1.0.0 · fully offline'), findsNothing);
+      expect(find.text('Version 1.0.0 · no in-app sync'), findsNothing);
       await tester.tap(find.text('Settings').last);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 120));
-      expect(find.text('Version 1.0.0 · fully offline'), findsOneWidget);
+      expect(find.text('Version 1.0.0 · no in-app sync'), findsOneWidget);
     });
   });
 

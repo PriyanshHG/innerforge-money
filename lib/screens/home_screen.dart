@@ -107,13 +107,14 @@ class _HomeScreenState extends State<HomeScreen> {
               )
             else
               SliverAppBar(
+                centerTitle: true,
                 title: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Image.asset(
                       'assets/brand/innerforge_mark.png',
-                      width: 38,
-                      height: 32,
+                      width: 34,
+                      height: 24,
                       fit: BoxFit.contain,
                       filterQuality: FilterQuality.medium,
                       semanticLabel: 'InnerForge logo',
@@ -363,46 +364,71 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Image.asset(
-                        'assets/brand/innerforge_money_logo.png',
-                        width: 104,
-                        height: 88,
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.medium,
-                        semanticLabel: 'InnerForge Money logo',
-                      ),
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 9, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
+              SizedBox(
+                height: 58,
+                width: double.infinity,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.eco_outlined,
-                            size: 13, color: Brand.ink),
-                        const SizedBox(width: 4),
-                        Text(
-                          saved >= 0 ? 'SAVING' : 'OVER',
+                        Image.asset(
+                          'assets/brand/innerforge_mark.png',
+                          width: 62,
+                          height: 42,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.medium,
+                          semanticLabel: 'InnerForge Money logo',
+                        ),
+                        const SizedBox(height: 1),
+                        const Text(
+                          'INNERFORGE MONEY',
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 9,
                             fontWeight: FontWeight.w800,
-                            letterSpacing: 0.6,
-                            color: saved >= 0 ? Brand.green : Brand.red,
+                            letterSpacing: 0.7,
+                            color: Brand.ink,
+                            height: 1,
                           ),
                         ),
                       ],
                     ),
-                  ),
-                ],
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.eco_outlined,
+                              size: 13,
+                              color: Brand.ink,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              saved >= 0 ? 'SAVING' : 'OVER',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.6,
+                                color: saved >= 0 ? Brand.green : Brand.red,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 14),
               GestureDetector(onTap: onSearch, child: const HeaderSearchBar()),

@@ -138,15 +138,42 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.backup_outlined),
                   title: const Text('Backup to file'),
-                  subtitle: const Text('Portable JSON with everything inside'),
+                  subtitle: const Text(
+                    'JSON backup of accounts, categories & transactions',
+                  ),
                   onTap: () => _exportBackup(context),
                 ),
                 const Divider(height: 1, indent: 56),
                 ListTile(
                   leading: const Icon(Icons.restore),
                   title: const Text('Restore from backup'),
-                  subtitle: const Text('Replaces all current data'),
+                  subtitle: const Text(
+                    'Replaces current accounts, categories & transactions',
+                  ),
                   onTap: () => _restoreBackup(context),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.cloud_done_outlined,
+                        size: 18,
+                        color: theme.colorScheme.primary,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Android Auto Backup can restore app data after '
+                          'reinstall when device backup is enabled.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const Divider(height: 1, indent: 56),
                 ListTile(
@@ -187,7 +214,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Version 1.0.0 · fully offline',
+                  'Version 1.0.0 · no in-app sync',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                   ),
@@ -196,8 +223,8 @@ class SettingsScreen extends StatelessWidget {
                 SizedBox(
                   width: 240,
                   child: Text(
-                    'Your records never leave this device. No account, no ads, '
-                    'no tracking.',
+                    'No app account, ads, or tracking. Android may include '
+                    'app data in device backup if enabled in system settings.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
