@@ -113,8 +113,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Image.asset(
                       'assets/brand/innerforge_mark.png',
-                      width: 30,
-                      height: 21,
+                      width: 26,
+                      height: 18,
                       fit: BoxFit.contain,
                       filterQuality: FilterQuality.medium,
                       semanticLabel: 'InnerForge logo',
@@ -375,8 +375,8 @@ class _Header extends StatelessWidget {
                       children: [
                         Image.asset(
                           'assets/brand/innerforge_mark.png',
-                          width: 56,
-                          height: 38,
+                          width: 44,
+                          height: 30,
                           fit: BoxFit.contain,
                           filterQuality: FilterQuality.medium,
                           semanticLabel: 'InnerForge Money logo',
