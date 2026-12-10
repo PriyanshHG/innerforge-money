@@ -91,7 +91,9 @@ class _AppShellState extends State<AppShell> {
             _visited.contains(i) ? _pages[i] : const SizedBox.shrink(),
         ],
       ),
-      floatingActionButton: _index == 4
+      // HomeScreen already owns its branded add button; showing a second
+      // shell-level FAB there makes the two buttons overlap on small screens.
+      floatingActionButton: _index == 0 || _index == 4
           ? null
           : FloatingActionButton(
               onPressed: () => Navigator.of(context).push(

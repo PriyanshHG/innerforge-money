@@ -54,6 +54,11 @@ void main() {
       expect(find.text('TOTAL BALANCE'), findsOneWidget);
       expect(find.text('No records this month'), findsOneWidget);
       expect(find.byType(NavigationBar), findsOneWidget);
+      expect(
+        find.byType(FloatingActionButton),
+        findsOneWidget,
+        reason: 'Home owns its add action; the shell must not add a duplicate.',
+      );
     });
   });
 
@@ -91,6 +96,10 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
       expect(find.text('New record'), findsOneWidget);
+      final amountInput =
+          tester.widget<TextField>(find.byType(TextField).first);
+      expect(amountInput.decoration?.enabledBorder, InputBorder.none);
+      expect(amountInput.decoration?.focusedBorder, InputBorder.none);
 
       await tester.enterText(find.byType(TextField).first, '249');
       await tester.pump();

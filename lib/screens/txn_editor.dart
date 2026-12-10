@@ -259,6 +259,8 @@ class _TxnEditorScreenState extends State<TxnEditorScreen> {
                       child: TextField(
                         controller: _amountController,
                         autofocus: !_isEditing,
+                        maxLines: 1,
+                        textAlignVertical: TextAlignVertical.center,
                         keyboardType:
                             const TextInputType.numberWithOptions(decimal: true),
                         inputFormatters: [
@@ -275,6 +277,11 @@ class _TxnEditorScreenState extends State<TxnEditorScreen> {
                           filled: false,
                           hintText: '0',
                           border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          focusedErrorBorder: InputBorder.none,
                           contentPadding: EdgeInsets.zero,
                         ),
                       ),
