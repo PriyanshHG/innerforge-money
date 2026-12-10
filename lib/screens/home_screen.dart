@@ -368,14 +368,18 @@ class _Header extends StatelessWidget {
                         color: Colors.white.withValues(alpha: 0.12),
                       ),
                     ),
-                    child: Image.asset(
-                      'assets/brand/innerforge_mark.png',
-                      fit: BoxFit.contain,
-                      filterQuality: FilterQuality.medium,
-                      semanticLabel: 'InnerForge Money logo',
+                    child: Transform.scale(
+                      // Enlarge only the artwork; keep the existing badge fixed.
+                      scale: 1.6,
+                      child: Image.asset(
+                        'assets/brand/innerforge_mark.png',
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.medium,
+                        semanticLabel: 'InnerForge Money logo',
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 11),
+                  const SizedBox(width: 18),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -392,7 +396,7 @@ class _Header extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          'MONEY · PERSONAL FINANCE',
+                          'MONEY MANAGER',
                           style: TextStyle(
                             color: colors.headerText.withValues(alpha: 0.62),
                             fontSize: 9,
