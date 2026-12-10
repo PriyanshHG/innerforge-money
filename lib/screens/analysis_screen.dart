@@ -77,7 +77,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                 child: _MiniStat(
                   label: 'Income',
                   value: app.fmt(totalIncome),
-                  color: const Color(0xFF27AE60),
+                  color: theme.colorScheme.secondary,
                 ),
               ),
               const SizedBox(width: 10),
@@ -175,7 +175,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                                 BarChartRodData(
                                   toY: series[i].income,
                                   width: series.length > 8 ? 6 : 9,
-                                  color: const Color(0xFF27AE60),
+                                  color: theme.colorScheme.secondary,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 BarChartRodData(
@@ -195,7 +195,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _LegendDot(color: const Color(0xFF27AE60), label: 'Income'),
+              _LegendDot(color: theme.colorScheme.secondary, label: 'Income'),
               const SizedBox(width: 16),
               _LegendDot(color: theme.colorScheme.error, label: 'Expense'),
             ],
@@ -572,8 +572,8 @@ class _CalendarHeat extends StatelessWidget {
                           child: Container(
                             width: 4,
                             height: 4,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF27AE60),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.secondary,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -648,6 +648,7 @@ class _DayRecordsScreenState extends State<_DayRecordsScreen> {
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
+    final theme = Theme.of(context);
     var income = 0.0;
     var expense = 0.0;
     for (final t in _txns) {
@@ -672,7 +673,7 @@ class _DayRecordsScreenState extends State<_DayRecordsScreen> {
                       child: _MiniStat(
                         label: 'Income',
                         value: app.fmt(income),
-                        color: const Color(0xFF27AE60),
+                        color: theme.colorScheme.secondary,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -714,7 +715,7 @@ class _DayRecordsScreenState extends State<_DayRecordsScreen> {
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: t.type == TxnType.income
-                                ? const Color(0xFF27AE60)
+                                ? theme.colorScheme.secondary
                                 : null,
                           ),
                         ),

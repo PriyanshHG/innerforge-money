@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models.dart';
 import '../state.dart';
+import '../theme/theme.dart';
 import '../utils/icons.dart';
 import '../widgets/common.dart';
 import '../widgets/month_switcher.dart';
@@ -233,7 +234,7 @@ class _BudgetCategoryRow extends StatelessWidget {
         ? (over
             ? theme.colorScheme.error
             : ratio > 0.85
-                ? const Color(0xFFF2994A)
+                ? ForgeColors.of(context).warning
                 : colorFromHex(category.colorHex))
         : colorFromHex(category.colorHex);
 

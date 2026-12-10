@@ -23,17 +23,16 @@ class InnerForgeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeIndex = context.select<AppState, int>(
-      (s) => s.settings.themeIndex,
+    final isDarkMode = context.select<AppState, bool>(
+      (s) => s.settings.isDarkMode,
     );
 
     return MaterialApp(
       title: 'InnerForge Money',
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(themeIndex),
-      themeMode: kPalettes[themeIndex].brightness == Brightness.dark
-          ? ThemeMode.dark
-          : ThemeMode.light,
+      theme: buildAppearanceTheme(isDark: false),
+      darkTheme: buildAppearanceTheme(isDark: true),
+      themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
       home: const LockGate(),
     );
   }

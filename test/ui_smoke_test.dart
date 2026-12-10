@@ -9,19 +9,24 @@ import 'package:innerforge_money/widgets/month_switcher.dart';
 
 /// Light-weight widget checks: no database, no provider, so this compiles
 /// quickly and runs anywhere. Proves the presentation layer builds and lays
-/// out correctly inside every theme.
+/// out correctly in both appearances.
 void main() {
   Widget wrap(Widget child, {int theme = 0}) => MaterialApp(
         theme: buildTheme(theme),
         home: Scaffold(body: child),
       );
 
-  testWidgets('all six themes build valid ColorSchemes', (tester) async {
-    for (var i = 0; i < kPalettes.length; i++) {
-      await tester.pumpWidget(wrap(const Text('ok'), theme: i));
+  testWidgets('light and dark appearances build red-and-black schemes',
+      (tester) async {
+    for (final index in [0, 5, 6]) {
+      await tester.pumpWidget(wrap(const Text('ok'), theme: index));
       await tester.pumpAndSettle();
       expect(find.text('ok'), findsOneWidget);
-      expect(kPalettes[i].name, isNotEmpty);
+      final theme = Theme.of(tester.element(find.text('ok')));
+      final colors = ForgeColors.of(tester.element(find.text('ok')));
+      expect(theme.brightness, index == 0 ? Brightness.light : Brightness.dark);
+      expect(theme.colorScheme.primary, colors.accent);
+      expect(colors.headerStart, isNot(colors.canvas));
     }
   });
 
@@ -117,6 +122,13 @@ void main() {
     expect(dayLabel(now.subtract(const Duration(days: 1))), 'Yesterday');
     expect(monthLabel(DateTime(2026, 3, 1)), 'Mar 2026');
     expect(startOfMonth(DateTime(2026, 3, 17)), DateTime(2026, 3, 1));
+  });
+
+  test('legacy appearance indexes keep existing light or dark behavior', () {
+    expect(AppSettings(themeIndex: 0).isDarkMode, isFalse);
+    expect(AppSettings(themeIndex: 4).isDarkMode, isFalse);
+    expect(AppSettings(themeIndex: 5).isDarkMode, isTrue);
+    expect(AppSettings(themeIndex: 6).isDarkMode, isTrue);
   });
 
   test('model copyWith keeps or overrides the right fields', () {

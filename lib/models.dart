@@ -206,7 +206,10 @@ class Txn {
 class AppSettings {
   final String currencySymbol;
   final int decimals;
+  // Older releases stored palette IDs; 5 and 6 were dark. Keep them mapped
+  // for existing installs.
   final int themeIndex;
+  bool get isDarkMode => themeIndex == 5 || themeIndex == 6;
   final bool passcodeEnabled;
   final String passcodeHash; // sha256 of pin + salt
   final String pinSalt;

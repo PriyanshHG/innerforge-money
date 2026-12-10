@@ -47,11 +47,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   }
 
-  testWidgets('home shell renders the balance hero and empty month',
+  testWidgets('home shell renders the red-black header and empty month',
       (tester) async {
     await tester.runAsync(() async {
       await pumpApp(tester);
-      expect(find.text('InnerForge'), findsOneWidget);
+      expect(find.text('INNERFORGE'), findsOneWidget);
       expect(
         find.byWidgetPredicate(
           (widget) =>
@@ -64,7 +64,7 @@ void main() {
         findsWidgets,
         reason: 'The home header should show the InnerForge brand artwork.',
       );
-      expect(find.text('TOTAL BALANCE'), findsOneWidget);
+      expect(find.text('Money, in focus.'), findsOneWidget);
       expect(find.text('No records this month'), findsOneWidget);
       expect(find.byType(NavigationBar), findsOneWidget);
       expect(
@@ -211,13 +211,74 @@ void main() {
     });
   });
 
-  testWidgets('theme switch changes the active palette', (tester) async {
+  testWidgets('settings offers a working light and dark appearance switch',
+      (tester) async {
+    await tester.runAsync(() async {
+      await state.completeBazaarSetup();
+      await pumpApp(tester);
+      await tester.tap(find.text('Settings').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+
+      expect(find.text('Dark mode'), findsOneWidget);
+      final appearanceTile = find.ancestor(
+        of: find.text('Dark mode'),
+        matching: find.byType(SwitchListTile),
+      );
+      expect(appearanceTile, findsOneWidget);
+      await tester.tap(appearanceTile);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+
+      expect(state.settings.isDarkMode, isTrue);
+      expect((await Db.instance.getSettings()).isDarkMode, isTrue);
+    });
+  });
+
+  testWidgets('appearance switch persists dark mode without touching data',
+      (tester) async {
     await tester.runAsync(() async {
       await pumpApp(tester);
-      await state.setTheme(4);
+      await state.setCurrency('€', 0);
+      final account = state.activeAccounts.first;
+      final category = state.activeCategories.firstWhere(
+        (item) => item.type == TxnType.expense,
+      );
+      await state.saveTxn(Txn(
+        type: TxnType.expense,
+        amount: 73.5,
+        date: DateTime.now(),
+        categoryId: category.id!,
+        accountId: account.id!,
+        note: 'keep when changing appearance',
+      ));
+      final accountIdsBefore =
+          (await Db.instance.getAccounts()).map((account) => account.id).toList();
+      final txnIdsBefore =
+          (await Db.instance.getTxns()).map((txn) => txn.id).toList();
+
+      await state.setDarkMode(true);
       await tester.pump();
-      expect(state.settings.themeIndex, 4);
-      expect(kPalettes[4].brightness, Brightness.dark);
+      expect(state.settings.themeIndex, 5);
+      expect(state.settings.isDarkMode, isTrue);
+      expect(state.settings.currencySymbol, '€');
+      expect(state.settings.decimals, 0);
+      final persistedSettings = await Db.instance.getSettings();
+      expect(persistedSettings.isDarkMode, isTrue);
+      expect(
+        (await Db.instance.getAccounts()).map((account) => account.id).toList(),
+        accountIdsBefore,
+      );
+      expect(
+        (await Db.instance.getTxns()).map((txn) => txn.id).toList(),
+        txnIdsBefore,
+      );
+
+      await state.setDarkMode(false);
+      await tester.pump();
+      expect(state.settings.themeIndex, 0);
+      expect(state.settings.isDarkMode, isFalse);
+      expect(state.settings.currencySymbol, '€');
     });
   });
 }
