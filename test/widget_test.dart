@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:innerforge_money/data/db.dart';
 import 'package:innerforge_money/models.dart';
+import 'package:innerforge_money/screens/analysis_screen.dart';
 import 'package:innerforge_money/screens/shell.dart';
 import 'package:innerforge_money/screens/txn_editor.dart';
 import 'package:innerforge_money/state.dart';
@@ -114,6 +115,92 @@ void main() {
       }
       expect(tester.takeException(), isNull);
       expect(find.text('Version 1.0.0 · no in-app sync'), findsOneWidget);
+    });
+  });
+
+  testWidgets('daily record detail displays transfers without an expense sign',
+      (tester) async {
+    await tester.runAsync(() async {
+      await state.completeBazaarSetup();
+      final accounts = state.activeAccounts;
+      final transferCategory = state.categories.firstWhere(
+        (category) => category.type == TxnType.transfer,
+      );
+      final now = DateTime.now();
+      await state.saveTxn(Txn(
+        type: TxnType.transfer,
+        amount: 300,
+        date: DateTime(now.year, now.month, 15, 12),
+        categoryId: transferCategory.id!,
+        accountId: accounts[0].id!,
+        toAccountId: accounts[1].id!,
+      ));
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AppState>.value(
+          value: state,
+          child: MaterialApp(
+            theme: buildTheme(0),
+            home: const AnalysisScreen(),
+          ),
+        ),
+      );
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+
+      final dayCell = find.text('15').last;
+      await tester.ensureVisible(dayCell);
+      await tester.tap(dayCell);
+      await tester.pumpAndSettle();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await tester.pump();
+
+      expect(find.text('₹300.00'), findsOneWidget);
+      expect(find.text('-₹300.00'), findsNothing);
+      expect(find.text('+₹300.00'), findsNothing);
+    });
+  });
+
+  testWidgets('budget planner follows its selected month', (tester) async {
+    await tester.runAsync(() async {
+      await state.completeBazaarSetup();
+      final account = state.activeAccounts.first;
+      final food = state.activeCategories.firstWhere(
+        (category) => category.name == 'Food',
+      );
+      await state.saveCategory(food.copyWith(budget: 500));
+
+      final now = DateTime.now();
+      final previousMonth = DateTime(now.year, now.month - 1, 15, 12);
+      final currentMonth = DateTime(now.year, now.month, 15, 12);
+      await state.saveTxn(Txn(
+        type: TxnType.expense,
+        amount: 75,
+        date: previousMonth,
+        categoryId: food.id!,
+        accountId: account.id!,
+      ));
+      await state.saveTxn(Txn(
+        type: TxnType.expense,
+        amount: 25,
+        date: currentMonth,
+        categoryId: food.id!,
+        accountId: account.id!,
+      ));
+
+      await pumpApp(tester);
+      await tester.tap(find.text('Budget').last);
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 950));
+      await tester.pump();
+      expect(find.text('₹25.00 of ₹500.00'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Previous month').last);
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await tester.pump();
+      expect(find.text('₹75.00 of ₹500.00'), findsOneWidget);
     });
   });
 

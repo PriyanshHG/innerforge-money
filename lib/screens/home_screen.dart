@@ -38,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _load() async {
     final app = context.read<AppState>();
     final totals = await app.monthTotals(_month);
-    final spent = await app.spentThisMonth();
+    final spent = await app.spentForMonth(_month);
     final recent = await app.filterTxns(
       from: startOfMonth(_month),
       to: endOfMonth(_month),
@@ -77,6 +77,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final budgetItems = <({TxCategory category, double spent, double budget})>[];
     for (final category in app.activeCategories) {
+      if (category.type != TxnType.expense) continue;
       final budget = category.budget ?? 0;
       if (budget <= 0) continue;
       budgetItems.add((

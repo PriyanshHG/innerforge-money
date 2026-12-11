@@ -17,9 +17,10 @@ class AccountsScreen extends StatelessWidget {
     final openingController = TextEditingController(
       text: existing == null || existing.openingBalance == 0
           ? ''
-          : existing.openingBalance.toStringAsFixed(2),
+          : existing.openingBalance.toString(),
     );
     var icon = existing?.icon ?? 'wallet';
+    String? openingBalanceError;
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -92,9 +93,15 @@ class AccountsScreen extends StatelessWidget {
                 controller: openingController,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
+                onChanged: (_) {
+                  if (openingBalanceError != null) {
+                    setSheetState(() => openingBalanceError = null);
+                  }
+                },
                 decoration: InputDecoration(
                   hintText: 'Opening balance',
                   prefixText: '${app.currency} ',
+                  errorText: openingBalanceError,
                 ),
               ),
               const SizedBox(height: 8),
@@ -105,7 +112,19 @@ class AccountsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
+                onPressed: () {
+                  final raw = openingController.text.trim();
+                  final opening = raw.isEmpty
+                      ? 0.0
+                      : double.tryParse(raw.replaceAll(',', '.'));
+                  if (opening == null || !opening.isFinite) {
+                    setSheetState(() {
+                      openingBalanceError = 'Enter a valid opening balance';
+                    });
+                    return;
+                  }
+                  Navigator.pop(ctx, true);
+                },
                 child: Text(existing == null ? 'Create account' : 'Save'),
               ),
               const SizedBox(height: 8),

@@ -12,11 +12,13 @@ import '../widgets/common.dart';
 class TxnEditorScreen extends StatefulWidget {
   final Txn? existing;
   final TxnType initialType;
+  final int? initialCategoryId;
 
   const TxnEditorScreen({
     super.key,
     this.existing,
     this.initialType = TxnType.expense,
+    this.initialCategoryId,
   });
 
   @override
@@ -42,7 +44,7 @@ class _TxnEditorScreenState extends State<TxnEditorScreen> {
     final t = widget.existing;
     _type = t?.type ?? widget.initialType;
     _date = t?.date ?? DateTime.now();
-    _categoryId = t?.categoryId;
+    _categoryId = t?.categoryId ?? widget.initialCategoryId;
     _accountId = t?.accountId;
     _toAccountId = t?.toAccountId;
     if (t != null) {
@@ -53,8 +55,8 @@ class _TxnEditorScreenState extends State<TxnEditorScreen> {
   }
 
   String _trimZeros(double v) {
-    final s = v.toStringAsFixed(2);
-    return s.endsWith('.00') ? s.substring(0, s.length - 3) : s;
+    final text = v.toString();
+    return text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
   }
 
   void _ensureDefaults() {

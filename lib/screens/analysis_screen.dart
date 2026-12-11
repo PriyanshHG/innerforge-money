@@ -710,13 +710,10 @@ class _DayRecordsScreenState extends State<_DayRecordsScreen> {
                             ? Text(timeLabel(t.date))
                             : Text('${timeLabel(t.date)} · ${t.note}'),
                         trailing: Text(
-                          '${t.type == TxnType.income ? '+' : '-'}'
-                          '${app.fmt(t.amount)}',
+                          _dayAmountText(t, app),
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
-                            color: t.type == TxnType.income
-                                ? theme.colorScheme.secondary
-                                : null,
+                            color: _dayAmountColor(t, theme),
                           ),
                         ),
                       ),
@@ -725,5 +722,27 @@ class _DayRecordsScreenState extends State<_DayRecordsScreen> {
               ],
             ),
     );
+  }
+}
+
+String _dayAmountText(Txn txn, AppState app) {
+  switch (txn.type) {
+    case TxnType.income:
+      return '+${app.fmt(txn.amount)}';
+    case TxnType.expense:
+      return '-${app.fmt(txn.amount)}';
+    case TxnType.transfer:
+      return app.fmt(txn.amount);
+  }
+}
+
+Color? _dayAmountColor(Txn txn, ThemeData theme) {
+  switch (txn.type) {
+    case TxnType.income:
+      return theme.colorScheme.secondary;
+    case TxnType.expense:
+      return null;
+    case TxnType.transfer:
+      return theme.colorScheme.onSurface.withValues(alpha: 0.7);
   }
 }

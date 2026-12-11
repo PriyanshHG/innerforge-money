@@ -375,7 +375,7 @@ class Db {
     final rows = await d.rawQuery(
       '''
       SELECT type, SUM(amount) AS total FROM txns
-      WHERE date >= ? AND date <= ? AND type != 'transfer'
+      WHERE date >= ? AND date <= ? AND type IN ('income', 'expense')
       GROUP BY type
       ''',
       [from.millisecondsSinceEpoch, to.millisecondsSinceEpoch],
@@ -420,7 +420,7 @@ class Db {
       SELECT strftime('%Y-%m', date / 1000, 'unixepoch', 'localtime') AS ym,
              type, SUM(amount) AS total
       FROM txns
-      WHERE date >= ? AND type != 'transfer'
+      WHERE date >= ? AND type IN ('income', 'expense')
       GROUP BY ym, type
       ''',
       [start.millisecondsSinceEpoch],
