@@ -8,11 +8,8 @@ import 'screens/passcode_screen.dart';
 import 'screens/shell.dart';
 import 'state.dart';
 import 'theme/theme.dart';
-import 'widgets/loading_route_observer.dart';
 import 'widgets/page_background.dart';
 import 'widgets/startup_loading_screen.dart';
-
-final _pageLoadingObserver = LoadingRouteObserver();
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,7 +37,6 @@ class InnerForgeApp extends StatelessWidget {
       theme: buildAppearanceTheme(isDark: false),
       darkTheme: buildAppearanceTheme(isDark: true),
       themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
-      navigatorObservers: [_pageLoadingObserver],
       builder: (_, child) => ForgePageBackground(
         isDark: isDarkMode,
         child: child ?? const SizedBox.shrink(),

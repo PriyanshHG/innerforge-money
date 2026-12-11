@@ -5,7 +5,6 @@ import 'package:innerforge_money/theme/theme.dart';
 import 'package:innerforge_money/utils/format.dart';
 import 'package:innerforge_money/utils/icons.dart';
 import 'package:innerforge_money/widgets/common.dart';
-import 'package:innerforge_money/widgets/loading_route_observer.dart';
 import 'package:innerforge_money/widgets/month_switcher.dart';
 import 'package:innerforge_money/widgets/page_background.dart';
 import 'package:innerforge_money/widgets/startup_loading_screen.dart';
@@ -65,24 +64,17 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('route loader holds through the full transition', (tester) async {
-    final observer = LoadingRouteObserver();
+  testWidgets('page routes do not show the startup loader', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        navigatorObservers: [observer],
         home: Builder(
           builder: (context) => Scaffold(
             body: Center(
               child: FilledButton(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => Scaffold(
-                      body: Center(
-                        child: FilledButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: const Text('Back'),
-                        ),
-                      ),
+                    builder: (_) => const Scaffold(
+                      body: Center(child: Text('Details page')),
                     ),
                   ),
                 ),
@@ -94,17 +86,10 @@ void main() {
       ),
     );
 
-    for (var visit = 0; visit < 2; visit++) {
-      await tester.tap(find.text('Open page'));
-      await tester.pump();
-      expect(find.text('Preparing your dashboard'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 1200));
-      expect(find.text('Preparing your dashboard'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 350));
-      expect(find.text('Preparing your dashboard'), findsNothing);
-      await tester.tap(find.text('Back'));
-      await tester.pumpAndSettle();
-    }
+    await tester.tap(find.text('Open page'));
+    await tester.pumpAndSettle();
+    expect(find.text('Details page'), findsOneWidget);
+    expect(find.text('Preparing your dashboard'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
   });

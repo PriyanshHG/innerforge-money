@@ -150,7 +150,7 @@ void main() {
       await pumpApp(tester);
       await tester.tap(find.text('Expenses').last);
       await tester.pump();
-      await Future<void>.delayed(const Duration(milliseconds: 1450));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
 
       expect(find.text('2 expenses'), findsOneWidget);
@@ -176,13 +176,9 @@ void main() {
       ]) {
         await tester.tap(find.text(label).last);
         await tester.pump();
-        expect(find.text('Preparing your dashboard'), findsOneWidget);
-        await Future<void>.delayed(const Duration(milliseconds: 950));
-        await tester.pump();
-        expect(find.text('Preparing your dashboard'), findsOneWidget);
-        await Future<void>.delayed(const Duration(milliseconds: 500));
-        await tester.pump();
         expect(find.text('Preparing your dashboard'), findsNothing);
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        await tester.pump();
       }
       expect(tester.takeException(), isNull);
       expect(find.text('Version 1.0.0 · no in-app sync'), findsOneWidget);
@@ -302,7 +298,7 @@ void main() {
       await pumpApp(tester);
       await tester.tap(find.text('Budget').last);
       await tester.pump();
-      await Future<void>.delayed(const Duration(milliseconds: 1450));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
       expect(find.text('₹25.00 of ₹500.00'), findsOneWidget);
 
@@ -321,8 +317,8 @@ void main() {
       expect(find.text('Version 1.0.0 · no in-app sync'), findsNothing);
       await tester.tap(find.text('Settings').last);
       await tester.pump();
-      expect(find.text('Preparing your dashboard'), findsOneWidget);
-      await Future<void>.delayed(const Duration(milliseconds: 1450));
+      expect(find.text('Preparing your dashboard'), findsNothing);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
       expect(find.text('Version 1.0.0 · no in-app sync'), findsOneWidget);
     });

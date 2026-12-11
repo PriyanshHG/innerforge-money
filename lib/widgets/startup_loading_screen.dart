@@ -3,10 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../theme/theme.dart';
 
-const forgeLoadingTransitionDuration = Duration(milliseconds: 1400);
 const forgeLoadingFadeDuration = Duration(milliseconds: 220);
 
-/// Shared loader for startup, tab changes, and page routes.
+/// Shown once while the app initializes on launch.
 class StartupLoadingScreen extends StatefulWidget {
   const StartupLoadingScreen({super.key});
 
