@@ -7,7 +7,7 @@ import 'startup_loading_screen.dart';
 /// Briefly shows the branded loader whenever a full page route is opened.
 class LoadingRouteObserver extends NavigatorObserver {
   LoadingRouteObserver({
-    this.duration = const Duration(milliseconds: 900),
+    this.duration = forgeLoadingTransitionDuration,
   });
 
   final Duration duration;
@@ -46,18 +46,36 @@ class LoadingRouteObserver extends NavigatorObserver {
     if (overlay == null) return;
 
     _timer?.cancel();
+    _timer = null;
     _removeEntry();
     final generation = ++_generation;
+    final fadeDuration = duration < forgeLoadingFadeDuration
+        ? duration
+        : forgeLoadingFadeDuration;
+    final holdDuration = duration - fadeDuration;
+    var isFadingOut = false;
     final entry = OverlayEntry(
-      builder: (_) => const Positioned.fill(
-        child: AbsorbPointer(child: StartupLoadingScreen()),
+      builder: (_) => Positioned.fill(
+        child: AnimatedOpacity(
+          opacity: isFadingOut ? 0 : 1,
+          duration: fadeDuration,
+          curve: Curves.easeInOutCubic,
+          child: const AbsorbPointer(child: StartupLoadingScreen()),
+        ),
       ),
     );
     _entry = entry;
     overlay.insert(entry);
 
-    _timer = Timer(duration, () {
-      if (generation == _generation) _removeEntry();
+    _timer = Timer(holdDuration, () {
+      if (generation != _generation) return;
+      isFadingOut = true;
+      entry.markNeedsBuild();
+      _timer = Timer(fadeDuration, () {
+        if (generation != _generation) return;
+        _timer = null;
+        _removeEntry();
+      });
     });
   }
 

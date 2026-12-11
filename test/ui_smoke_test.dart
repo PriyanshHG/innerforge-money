@@ -65,10 +65,8 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('loader appears on each pushed page route', (tester) async {
-    final observer = LoadingRouteObserver(
-      duration: const Duration(milliseconds: 500),
-    );
+  testWidgets('route loader holds through the full transition', (tester) async {
+    final observer = LoadingRouteObserver();
     await tester.pumpWidget(
       MaterialApp(
         navigatorObservers: [observer],
@@ -100,7 +98,9 @@ void main() {
       await tester.tap(find.text('Open page'));
       await tester.pump();
       expect(find.text('Preparing your dashboard'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 550));
+      await tester.pump(const Duration(milliseconds: 1200));
+      expect(find.text('Preparing your dashboard'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 350));
       expect(find.text('Preparing your dashboard'), findsNothing);
       await tester.tap(find.text('Back'));
       await tester.pumpAndSettle();

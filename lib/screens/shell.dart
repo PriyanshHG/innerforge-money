@@ -25,6 +25,7 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _index = 0;
   bool _showTabLoading = false;
+  bool _fadeOutTabLoading = false;
   int _tabLoadGeneration = 0;
 
   void _selectTab(int index) {
@@ -34,11 +35,19 @@ class _AppShellState extends State<AppShell> {
       _index = index;
       _visited.add(index);
       _showTabLoading = true;
+      _fadeOutTabLoading = false;
     });
-    Future<void>.delayed(const Duration(milliseconds: 900), () {
-      if (!mounted || generation != _tabLoadGeneration) return;
-      setState(() => _showTabLoading = false);
-    });
+    Future<void>.delayed(
+      forgeLoadingTransitionDuration - forgeLoadingFadeDuration,
+      () {
+        if (!mounted || generation != _tabLoadGeneration) return;
+        setState(() => _fadeOutTabLoading = true);
+        Future<void>.delayed(forgeLoadingFadeDuration, () {
+          if (!mounted || generation != _tabLoadGeneration) return;
+          setState(() => _showTabLoading = false);
+        });
+      },
+    );
   }
 
   /// Tabs are built the first time they are opened, so a cold start runs one
@@ -115,8 +124,13 @@ class _AppShellState extends State<AppShell> {
             ],
           ),
           if (_showTabLoading)
-            const Positioned.fill(
-              child: AbsorbPointer(child: StartupLoadingScreen()),
+            Positioned.fill(
+              child: AnimatedOpacity(
+                opacity: _fadeOutTabLoading ? 0 : 1,
+                duration: forgeLoadingFadeDuration,
+                curve: Curves.easeInOutCubic,
+                child: const AbsorbPointer(child: StartupLoadingScreen()),
+              ),
             ),
         ],
       ),
