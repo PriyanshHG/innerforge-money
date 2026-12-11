@@ -33,7 +33,7 @@ void main() {
     }
   });
 
-  testWidgets('startup loading screen shows its branded animation',
+  testWidgets('startup loader shows InnerForge branding and progress',
       (tester) async {
     for (final theme in [0, 5]) {
       await tester.pumpWidget(
@@ -45,8 +45,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 180));
 
       expect(find.text('INNERFORGE'), findsOneWidget);
+      expect(find.text('MONEY MANAGER'), findsOneWidget);
       expect(find.text('Preparing your dashboard'), findsOneWidget);
-      expect(find.byType(CustomPaint), findsWidgets);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
     await tester.pumpWidget(const SizedBox.shrink());
