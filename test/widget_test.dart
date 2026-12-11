@@ -177,6 +177,7 @@ void main() {
         await tester.tap(find.text(label).last);
         await tester.pump();
         expect(find.text('Preparing your dashboard'), findsNothing);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
         await Future<void>.delayed(const Duration(milliseconds: 100));
         await tester.pump();
       }

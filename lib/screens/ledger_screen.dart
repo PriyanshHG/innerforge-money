@@ -177,8 +177,8 @@ class _LedgerScreenState extends State<LedgerScreen> {
             ),
           ),
           Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
+            child: _loading && _txns.isEmpty
+                ? const SizedBox.shrink()
                 : _txns.isEmpty
                     ? const EmptyState(
                         icon: Icons.receipt_long_outlined,

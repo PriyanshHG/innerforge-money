@@ -32,7 +32,7 @@ void main() {
     }
   });
 
-  testWidgets('startup loader shows InnerForge branding and progress',
+  testWidgets('startup loader shows InnerForge branding without a bar',
       (tester) async {
     for (final theme in [0, 5]) {
       await tester.pumpWidget(
@@ -48,7 +48,7 @@ void main() {
       expect(find.text('Preparing your dashboard'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.byType(LinearProgressIndicator), findsNothing);
-      expect(find.byType(CustomPaint), findsOneWidget);
+      expect(find.byType(CustomPaint), findsNothing);
       expect(
         find.byWidgetPredicate(
           (widget) =>

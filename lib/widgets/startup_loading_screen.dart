@@ -25,16 +25,10 @@ class _StartupLoadingScreenState extends State<StartupLoadingScreen>
     duration: const Duration(seconds: 9),
   )..repeat(reverse: true);
 
-  late final AnimationController _beam = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 6200),
-  )..repeat();
-
   @override
   void dispose() {
     _fadeIn.dispose();
     _ambience.dispose();
-    _beam.dispose();
     super.dispose();
   }
 
@@ -166,25 +160,6 @@ class _StartupLoadingScreenState extends State<StartupLoadingScreen>
                               letterSpacing: 0.25,
                             ),
                           ),
-                          const SizedBox(height: 15),
-                          ExcludeSemantics(
-                            child: SizedBox(
-                              width: 128,
-                              height: 12,
-                              child: AnimatedBuilder(
-                                animation: _beam,
-                                builder: (context, _) => CustomPaint(
-                                  painter: _ForgeBeamPainter(
-                                    progress: Curves.easeInOutCubic.transform(
-                                      _beam.value,
-                                    ),
-                                    color: colors.accent,
-                                    highlight: colors.headerText,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
                         ],
                       ),
                     ),
@@ -197,72 +172,4 @@ class _StartupLoadingScreenState extends State<StartupLoadingScreen>
       ),
     );
   }
-}
-
-/// A slow red beam with a silver tip; no circular spinner or grey track.
-class _ForgeBeamPainter extends CustomPainter {
-  const _ForgeBeamPainter({
-    required this.progress,
-    required this.color,
-    required this.highlight,
-  });
-
-  final double progress;
-  final Color color;
-  final Color highlight;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.width <= 0 || size.height <= 0) return;
-
-    final beamWidth = size.width * 0.28;
-    final beamStart = (size.width + beamWidth) * progress - beamWidth;
-    final visibleStart = beamStart.clamp(0.0, size.width).toDouble();
-    final visibleEnd = (beamStart + beamWidth)
-        .clamp(0.0, size.width)
-        .toDouble();
-    if (visibleEnd <= visibleStart) return;
-
-    final centerY = size.height / 2;
-    final start = Offset(visibleStart, centerY);
-    final end = Offset(visibleEnd, centerY);
-    canvas.drawLine(
-      start,
-      end,
-      Paint()
-        ..color = color.withValues(alpha: 0.48)
-        ..strokeWidth = 5
-        ..strokeCap = StrokeCap.round
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4)
-        ..isAntiAlias = true,
-    );
-    canvas.drawLine(
-      start,
-      end,
-      Paint()
-        ..color = color
-        ..strokeWidth = 2
-        ..strokeCap = StrokeCap.round
-        ..isAntiAlias = true,
-    );
-
-    final tip = beamStart + beamWidth;
-    if (tip > 0 && tip < size.width) {
-      canvas.drawLine(
-        Offset((tip - 4).clamp(0.0, size.width).toDouble(), centerY),
-        Offset(tip, centerY),
-        Paint()
-          ..color = highlight
-          ..strokeWidth = 1.3
-          ..strokeCap = StrokeCap.round
-          ..isAntiAlias = true,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _ForgeBeamPainter oldDelegate) =>
-      oldDelegate.progress != progress ||
-      oldDelegate.color != color ||
-      oldDelegate.highlight != highlight;
 }
