@@ -107,7 +107,10 @@ void main() {
       for (final label in ['Analysis', 'Budget', 'Accounts', 'Settings']) {
         await tester.tap(find.text(label).last);
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 120));
+        expect(find.text('Preparing your dashboard'), findsOneWidget);
+        await Future<void>.delayed(const Duration(milliseconds: 950));
+        await tester.pump();
+        expect(find.text('Preparing your dashboard'), findsNothing);
       }
       expect(tester.takeException(), isNull);
       expect(find.text('Version 1.0.0 · no in-app sync'), findsOneWidget);
@@ -121,7 +124,9 @@ void main() {
       expect(find.text('Version 1.0.0 · no in-app sync'), findsNothing);
       await tester.tap(find.text('Settings').last);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 120));
+      expect(find.text('Preparing your dashboard'), findsOneWidget);
+      await Future<void>.delayed(const Duration(milliseconds: 950));
+      await tester.pump();
       expect(find.text('Version 1.0.0 · no in-app sync'), findsOneWidget);
     });
   });

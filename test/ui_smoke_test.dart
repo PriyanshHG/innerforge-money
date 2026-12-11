@@ -5,6 +5,7 @@ import 'package:innerforge_money/theme/theme.dart';
 import 'package:innerforge_money/utils/format.dart';
 import 'package:innerforge_money/utils/icons.dart';
 import 'package:innerforge_money/widgets/common.dart';
+import 'package:innerforge_money/widgets/loading_route_observer.dart';
 import 'package:innerforge_money/widgets/month_switcher.dart';
 import 'package:innerforge_money/widgets/page_background.dart';
 import 'package:innerforge_money/widgets/startup_loading_screen.dart';
@@ -48,6 +49,50 @@ void main() {
       expect(find.byType(CustomPaint), findsWidgets);
       expect(tester.takeException(), isNull);
     }
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('loader appears on each pushed page route', (tester) async {
+    final observer = LoadingRouteObserver(
+      duration: const Duration(milliseconds: 500),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorObservers: [observer],
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: FilledButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => Scaffold(
+                      body: Center(
+                        child: FilledButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: const Text('Back'),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                child: const Text('Open page'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    for (var visit = 0; visit < 2; visit++) {
+      await tester.tap(find.text('Open page'));
+      await tester.pump();
+      expect(find.text('Preparing your dashboard'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 550));
+      expect(find.text('Preparing your dashboard'), findsNothing);
+      await tester.tap(find.text('Back'));
+      await tester.pumpAndSettle();
+    }
+
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

@@ -73,6 +73,43 @@ void main() {
     expect(t.expense, 0);
   });
 
+  test('daily calendar totals do not treat transfers as expenses', () async {
+    final accounts = await db.getAccounts();
+    final categories = await db.getCategories();
+    final food = categories.firstWhere((c) => c.name == 'Food');
+    final salary = categories.firstWhere((c) => c.name == 'Salary');
+    final transfer = categories.firstWhere((c) => c.type == TxnType.transfer);
+    final now = DateTime.now();
+    final transactionDate = DateTime(now.year, now.month, 15, 12);
+
+    await db.insertTxn(Txn(
+      type: TxnType.expense,
+      amount: 125,
+      date: transactionDate,
+      categoryId: food.id!,
+      accountId: accounts[0].id!,
+    ));
+    await db.insertTxn(Txn(
+      type: TxnType.income,
+      amount: 600,
+      date: transactionDate,
+      categoryId: salary.id!,
+      accountId: accounts[0].id!,
+    ));
+    await db.insertTxn(Txn(
+      type: TxnType.transfer,
+      amount: 300,
+      date: transactionDate,
+      categoryId: transfer.id!,
+      accountId: accounts[0].id!,
+      toAccountId: accounts[1].id!,
+    ));
+
+    final daily = await db.dailyTotals(transactionDate);
+    expect(daily[15]?.income, 600);
+    expect(daily[15]?.expense, 125);
+  });
+
   test('budget spend counts expenses only', () async {
     final accs = await db.getAccounts();
     final cats = await db.getCategories();

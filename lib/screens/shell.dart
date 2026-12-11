@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../state.dart';
 import '../theme/theme.dart';
 import '../widgets/bazaar.dart';
+import '../widgets/startup_loading_screen.dart';
 import 'accounts_screen.dart';
 import 'analysis_screen.dart';
 import 'budget_screen.dart';
@@ -21,6 +22,22 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _index = 0;
+  bool _showTabLoading = false;
+  int _tabLoadGeneration = 0;
+
+  void _selectTab(int index) {
+    if (index == _index) return;
+    final generation = ++_tabLoadGeneration;
+    setState(() {
+      _index = index;
+      _visited.add(index);
+      _showTabLoading = true;
+    });
+    Future<void>.delayed(const Duration(milliseconds: 900), () {
+      if (!mounted || generation != _tabLoadGeneration) return;
+      setState(() => _showTabLoading = false);
+    });
+  }
 
   /// Tabs are built the first time they are opened, so a cold start runs one
   /// set of queries instead of five.
@@ -84,65 +101,74 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final colors = ForgeColors.of(context);
     return Scaffold(
-      body: IndexedStack(
-        index: _index,
+      body: Stack(
+        fit: StackFit.expand,
         children: [
-          for (var i = 0; i < _pages.length; i++)
-            _visited.contains(i) ? _pages[i] : const SizedBox.shrink(),
+          IndexedStack(
+            index: _index,
+            children: [
+              for (var i = 0; i < _pages.length; i++)
+                _visited.contains(i) ? _pages[i] : const SizedBox.shrink(),
+            ],
+          ),
+          if (_showTabLoading)
+            const Positioned.fill(
+              child: AbsorbPointer(child: StartupLoadingScreen()),
+            ),
         ],
       ),
       // HomeScreen already owns its branded add button; showing a second
       // shell-level FAB there makes the two buttons overlap on small screens.
-      floatingActionButton: _index == 0 || _index == 4
+      floatingActionButton:
+          _showTabLoading || _index == 0 || _index == 4
+              ? null
+              : FloatingActionButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const TxnEditorScreen()),
+                  ),
+                  tooltip: 'Add record',
+                  child: const Icon(Icons.add),
+                ),
+      bottomNavigationBar: _showTabLoading
           ? null
-          : FloatingActionButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const TxnEditorScreen()),
+          : Container(
+              decoration: BoxDecoration(
+                color: colors.surface,
+                border: Border(top: BorderSide(color: colors.hairline)),
               ),
-              tooltip: 'Add record',
-              child: const Icon(Icons.add),
+              child: NavigationBar(
+                selectedIndex: _index,
+                onDestinationSelected: _selectTab,
+                labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                destinations: const [
+                  NavigationDestination(
+                    icon: Icon(Icons.dashboard_outlined),
+                    selectedIcon: Icon(Icons.dashboard),
+                    label: 'Home',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.insights_outlined),
+                    selectedIcon: Icon(Icons.insights),
+                    label: 'Analysis',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.savings_outlined),
+                    selectedIcon: Icon(Icons.savings),
+                    label: 'Budget',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.account_balance_wallet_outlined),
+                    selectedIcon: Icon(Icons.account_balance_wallet),
+                    label: 'Accounts',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.settings_outlined),
+                    selectedIcon: Icon(Icons.settings),
+                    label: 'Settings',
+                  ),
+                ],
+              ),
             ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: colors.surface,
-          border: Border(top: BorderSide(color: colors.hairline)),
-        ),
-        child: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() {
-            _index = i;
-            _visited.add(i);
-          }),
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.dashboard_outlined),
-              selectedIcon: Icon(Icons.dashboard),
-              label: 'Home',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.insights_outlined),
-              selectedIcon: Icon(Icons.insights),
-              label: 'Analysis',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.savings_outlined),
-              selectedIcon: Icon(Icons.savings),
-              label: 'Budget',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.account_balance_wallet_outlined),
-              selectedIcon: Icon(Icons.account_balance_wallet),
-              label: 'Accounts',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.settings_outlined),
-              selectedIcon: Icon(Icons.settings),
-              label: 'Settings',
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

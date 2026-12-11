@@ -467,7 +467,7 @@ class Db {
       SELECT strftime('%d', date / 1000, 'unixepoch', 'localtime') AS dd,
              type, SUM(amount) AS total
       FROM txns
-      WHERE date BETWEEN ? AND ?
+      WHERE date BETWEEN ? AND ? AND type IN ('income', 'expense')
       GROUP BY dd, type
       ''',
       [from.millisecondsSinceEpoch, to.millisecondsSinceEpoch],
