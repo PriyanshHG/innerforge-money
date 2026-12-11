@@ -118,6 +118,45 @@ void main() {
     });
   });
 
+  testWidgets('All analysis range uses sparse yearly axis labels',
+      (tester) async {
+    await tester.runAsync(() async {
+      await state.completeBazaarSetup();
+      final account = state.activeAccounts.first;
+      final food = state.activeCategories.firstWhere(
+        (category) => category.name == 'Food',
+      );
+      await state.saveTxn(Txn(
+        type: TxnType.expense,
+        amount: 17,
+        date: DateTime.now(),
+        categoryId: food.id!,
+        accountId: account.id!,
+      ));
+      await state.setRange(AnalysisRange.all);
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AppState>.value(
+          value: state,
+          child: MaterialApp(
+            theme: buildTheme(0),
+            home: const AnalysisScreen(),
+          ),
+        ),
+      );
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
+
+      final yearLabels = find.byWidgetPredicate(
+        (widget) =>
+            widget is Text && RegExp(r'^\d{4}$').hasMatch(widget.data ?? ''),
+      );
+      expect(yearLabels, findsWidgets);
+      expect(yearLabels.evaluate().length, lessThanOrEqualTo(11));
+    });
+  });
+
   testWidgets('daily record detail displays transfers without an expense sign',
       (tester) async {
     await tester.runAsync(() async {

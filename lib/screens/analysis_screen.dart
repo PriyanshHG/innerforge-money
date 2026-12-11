@@ -150,10 +150,18 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                                 if (i < 0 || i >= series.length) {
                                   return const SizedBox.shrink();
                                 }
+                                final month = series[i].month;
+                                final isLongRange = series.length > 12;
+                                if (isLongRange && month.month != 1) {
+                                  return const SizedBox.shrink();
+                                }
+                                final label = isLongRange
+                                    ? month.year.toString()
+                                    : monthShort(month);
                                 return Padding(
                                   padding: const EdgeInsets.only(top: 6),
                                   child: Text(
-                                    monthShort(series[i].month),
+                                    label,
                                     style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w600,
