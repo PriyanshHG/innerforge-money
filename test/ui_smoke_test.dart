@@ -47,7 +47,19 @@ void main() {
       expect(find.text('INNERFORGE'), findsOneWidget);
       expect(find.text('MONEY MANAGER'), findsOneWidget);
       expect(find.text('Preparing your dashboard'), findsOneWidget);
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.byType(CustomPaint), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Image &&
+              widget.image is AssetImage &&
+              (widget.image as AssetImage).assetName ==
+                  'assets/backgrounds/innerforge_wave_background.png',
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     }
     await tester.pumpWidget(const SizedBox.shrink());
