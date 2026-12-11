@@ -102,10 +102,78 @@ void main() {
     expect(buttonBottom, lessThanOrEqualTo(screenHeight - bottomInset));
   });
 
+  testWidgets('Expenses tab shows expense records with a daily total',
+      (tester) async {
+    await tester.runAsync(() async {
+      await state.completeBazaarSetup();
+      final accounts = state.activeAccounts;
+      final categories = state.categories;
+      final food = categories.firstWhere((c) => c.name == 'Food');
+      final salary = categories.firstWhere((c) => c.name == 'Salary');
+      final transfer = categories.firstWhere((c) => c.type == TxnType.transfer);
+      final now = DateTime.now();
+
+      await state.saveTxn(Txn(
+        type: TxnType.expense,
+        amount: 110,
+        date: now,
+        categoryId: food.id!,
+        accountId: accounts[0].id!,
+        note: 'rent payment',
+      ));
+      await state.saveTxn(Txn(
+        type: TxnType.expense,
+        amount: 15,
+        date: now,
+        categoryId: food.id!,
+        accountId: accounts[0].id!,
+        note: 'bus fare',
+      ));
+      await state.saveTxn(Txn(
+        type: TxnType.income,
+        amount: 200,
+        date: now,
+        categoryId: salary.id!,
+        accountId: accounts[0].id!,
+        note: 'payday',
+      ));
+      await state.saveTxn(Txn(
+        type: TxnType.transfer,
+        amount: 300,
+        date: now,
+        categoryId: transfer.id!,
+        accountId: accounts[0].id!,
+        toAccountId: accounts[1].id!,
+        note: 'moving money',
+      ));
+
+      await pumpApp(tester);
+      await tester.tap(find.text('Expenses').last);
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 950));
+      await tester.pump();
+
+      expect(find.text('2 expenses'), findsOneWidget);
+      expect(find.text('Total ₹125.00'), findsOneWidget);
+      expect(find.text('-₹125.00'), findsOneWidget);
+      expect(find.text('rent payment'), findsOneWidget);
+      expect(find.text('bus fare'), findsOneWidget);
+      expect(find.text('payday'), findsNothing);
+      expect(find.text('moving money'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   testWidgets('every tab opens without throwing', (tester) async {
     await tester.runAsync(() async {
       await pumpApp(tester);
-      for (final label in ['Analysis', 'Budget', 'Accounts', 'Settings']) {
+      for (final label in [
+        'Analysis',
+        'Expenses',
+        'Budget',
+        'Accounts',
+        'Settings',
+      ]) {
         await tester.tap(find.text(label).last);
         await tester.pump();
         expect(find.text('Preparing your dashboard'), findsOneWidget);

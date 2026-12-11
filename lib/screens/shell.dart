@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models.dart';
 import '../state.dart';
 import '../theme/theme.dart';
 import '../widgets/bazaar.dart';
@@ -9,10 +10,11 @@ import 'accounts_screen.dart';
 import 'analysis_screen.dart';
 import 'budget_screen.dart';
 import 'home_screen.dart';
+import 'ledger_screen.dart';
 import 'settings_screen.dart';
 import 'txn_editor.dart';
 
-/// Bottom-nav container: Home, Analysis, Budget, Accounts, Settings.
+/// Bottom-nav container: Home, Analysis, Expenses, Budget, Accounts, Settings.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -40,7 +42,7 @@ class _AppShellState extends State<AppShell> {
   }
 
   /// Tabs are built the first time they are opened, so a cold start runs one
-  /// set of queries instead of five.
+  /// set of queries instead of loading every screen at once.
   final Set<int> _visited = {0};
 
   @override
@@ -92,6 +94,7 @@ class _AppShellState extends State<AppShell> {
   static const _pages = [
     HomeScreen(),
     AnalysisScreen(),
+    LedgerScreen(title: 'Expenses', fixedType: TxnType.expense),
     BudgetScreen(),
     AccountsScreen(),
     SettingsScreen(),
@@ -120,7 +123,7 @@ class _AppShellState extends State<AppShell> {
       // HomeScreen already owns its branded add button; showing a second
       // shell-level FAB there makes the two buttons overlap on small screens.
       floatingActionButton:
-          _showTabLoading || _index == 0 || _index == 4
+          _showTabLoading || _index == 0 || _index == 5
               ? null
               : FloatingActionButton(
                   onPressed: () => Navigator.of(context).push(
@@ -150,6 +153,11 @@ class _AppShellState extends State<AppShell> {
                     icon: Icon(Icons.insights_outlined),
                     selectedIcon: Icon(Icons.insights),
                     label: 'Analysis',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.receipt_long_outlined),
+                    selectedIcon: Icon(Icons.receipt_long),
+                    label: 'Expenses',
                   ),
                   NavigationDestination(
                     icon: Icon(Icons.savings_outlined),
