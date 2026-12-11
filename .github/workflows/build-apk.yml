@@ -3,17 +3,29 @@ name: Build APK
 on:
   push:
     branches: [main, master]
-  workflow_dispatch:   # lets you trigger it manually from the Actions tab
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      publish_direct_apk:
+        description: Publish a direct-download APK release
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   build:
-    name: Build release APKs
+    name: Build release APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -54,26 +66,48 @@ jobs:
           sudo rm -rf /opt/ghc /usr/local/share/boost 2>/dev/null || true
           df -h /
 
-      - name: Purge stale generated plugin files
-        # GeneratedPluginRegistrant.java is produced by `flutter pub get` and is
-        # git-ignored, but if an old copy is ever committed it wins over the
-        # freshly generated one. A registrant from a different file_picker major
-        # references classes that no longer exist, which fails the Java compile
-        # with "cannot find symbol ... FilePickerPlugin".
-        # Belt and braces: delete it plus the plugin map before the build so the
-        # compiler can only ever see a registrant matching pubspec.yaml.
+      - name: Purge stale generated plugin registrant
+        # Remove only the generated Java registrant in case an old copy was
+        # committed. Keep .flutter-plugins-dependencies: Flutter's Gradle
+        # settings plugin reads it to include each native plugin project. If it
+        # is deleted after `flutter pub get`, javac sees the registrant but not
+        # the plugin classes and fails with "cannot find symbol".
         run: |
-          rm -rf android/app/src/main/java/io/flutter/plugins
-          rm -f .flutter-plugins .flutter-plugins-dependencies
-          echo "stale plugin files removed"
+          rm -f android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+          echo "stale generated registrant removed; current plugin metadata retained"
 
-      - name: Build release APKs (per ABI)
+      - name: Build release APK
+        id: apk_build
         env:
           # Give Gradle room: the default JVM heap on the runner is too small
           # for the Kotlin compiler in share_plus/printing/file_picker.
           GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m -XX:ReservedCodeCacheSize=512m"
           JAVA_TOOL_OPTIONS: "-Xmx2048m"
-        run: flutter build apk --release --split-per-abi
+        run: |
+          set -o pipefail
+          flutter build apk --release 2>&1 | tee "$RUNNER_TEMP/flutter-build.log"
+
+      - name: Publish APK build diagnostics
+        if: failure() && steps.apk_build.outcome == 'failure'
+        run: |
+          log_file="$RUNNER_TEMP/flutter-build.log"
+          if [[ ! -f "$log_file" ]]; then
+            exit 0
+          fi
+
+          {
+            echo '### Release APK build failure (last 80 lines)'
+            echo '```text'
+            tail -n 80 "$log_file"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          grep -A 3 -B 1 -Ei 'FAILURE:|What went wrong:|Execution failed|Could not|A problem occurred|cannot find symbol|symbol:|location:|package .* does not exist|error:|^e: ' "$log_file" \
+            | tail -n 50 \
+            | while IFS= read -r line; do
+                escaped=$(printf '%s' "$line" | sed -e 's/%/%25/g' -e 's/\r/%0D/g')
+                printf '::error title=Android build diagnostic::%s\n' "$escaped"
+              done
 
       - name: Show output
         run: ls -lh build/app/outputs/flutter-apk/
@@ -82,6 +116,20 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: innerforge-money-apk
-          path: build/app/outputs/flutter-apk/*.apk
+          path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 90
           if-no-files-found: error
+
+      - name: Publish direct APK download
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_direct_apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="apk-build-${GITHUB_RUN_ID}"
+          gh release create "$tag" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "InnerForge Money APK build #${GITHUB_RUN_NUMBER}" \
+            --notes "Direct-download universal APK. Debug-signed for testing; replace the signing key before Play Store publication." \
+            --prerelease \
+            build/app/outputs/flutter-apk/app-release.apk

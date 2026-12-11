@@ -42,7 +42,7 @@ class TxnTile extends StatelessWidget {
     switch (txn.type) {
       case TxnType.income:
         amountText = '+${app.fmt(txn.amount)}';
-        amountColor = const Color(0xFF27AE60);
+        amountColor = theme.colorScheme.secondary;
         break;
       case TxnType.expense:
         amountText = '-${app.fmt(txn.amount)}';

@@ -31,7 +31,7 @@ lives in a single SQLite file on the device.
 
 **Personalisation**
 - 20 currency symbols + 0–3 decimal places
-- 6 themes (4 light, 2 dark)
+- Light and dark appearances with a cohesive red-and-black identity
 - Week starts Monday or Sunday
 
 **Data & privacy**
@@ -49,31 +49,29 @@ lives in a single SQLite file on the device.
 
 ---
 
-## Verified, not just written
+## Tests
 
-This project was analysed and tested with the real toolchain (Flutter 3.50.2 /
-Dart 3.14.2), not just written by hand:
+The test suite includes:
 
+- `test/db_test.dart` — SQLite seeding, balance maths, transfers, budgets,
+  filters, backup/restore, CSV escaping, and passcode hashing.
+- `test/ui_smoke_test.dart` — reusable widgets, formatting helpers, and legacy
+  appearance-index compatibility.
+- `test/widget_smoke_test.dart` — light/dark theme construction and standalone
+  widget layout checks.
+- `test/widget_test.dart` — end-to-end flows against a real SQLite database,
+  including the Light/Dark setting and preservation of existing records.
+
+Run the checks with:
+
+```bash
+flutter analyze
+flutter test
 ```
-flutter analyze   → 0 errors   (43 style infos only)
-flutter test      → 14/14 passing
-```
 
-The database suite (`test/db_test.dart`) runs the real SQLite layer through
-`sqflite_common_ffi` and covers: seed data, per-account balance maths,
-transfers not touching income/expense, budget spend isolation, all filters,
-monthly bucketing, backup→restore round-trip, foreign-file rejection, CSV
-escaping, archive-instead-of-delete, and passcode hashing. It caught one real
-bug during development: restore was dropping primary keys, which orphaned every
-transaction.
-
-`test/ui_smoke_test.dart` renders the real widgets (cards, budget bars, month
-switcher, empty states, all six themes) and checks the formatting/icon helpers.
-
-`test/widget_test.dart` is a full end-to-end UI test (boots `AppShell` against
-a real database and drives the add-record flow). It is included and correct,
-but needs a machine with more than 2 GB RAM to compile — the sandbox it was
-built in could not finish the widget-test compile graph. Run it locally:
+The end-to-end widget suite may need more than 2 GB of RAM to compile. If it
+fails to compile in a constrained environment, run it on a local development
+machine:
 
 ```bash
 flutter test test/widget_test.dart
@@ -117,14 +115,14 @@ then keep this `lib/` untouched.
 | `lib/data/db.dart` | SQLite schema, seeding, balance math, backup/restore/CSV |
 | `lib/models.dart` | `Account`, `Category`, `Txn`, `AppSettings`, enums |
 | `lib/screens/shell.dart` | Bottom nav: Home / Analysis / Budget / Accounts / Settings |
-| `lib/screens/home_screen.dart` | Balance hero, month stats, budget watch, recent list, search |
+| `lib/screens/home_screen.dart` | Red-black monthly hero, account strip, quick actions, budgets, recent list, search |
 | `lib/screens/txn_editor.dart` | Add/edit expense, income, transfer |
 | `lib/screens/ledger_screen.dart` | Full history: search, type filter, account filter, day grouping |
 | `lib/screens/budget_screen.dart` | Budget totals + per-category caps |
 | `lib/screens/analysis_screen.dart` | Bar chart, donut, calendar heat, day drill-down |
 | `lib/screens/accounts_screen.dart` | Account CRUD + balances + per-account ledger |
 | `lib/screens/categories_screen.dart` | Category CRUD, icon/colour picker, budget |
-| `lib/screens/settings_screen.dart` | Currency, theme, week start, backup, CSV, PDF, erase |
+| `lib/screens/settings_screen.dart` | Currency, Light/Dark appearance, week start, backup, CSV, PDF, erase |
 | `lib/screens/passcode_screen.dart` | Lock, set PIN, confirm PIN |
 | `lib/services/reports.dart` | PDF statement builder |
 | `lib/widgets/*` | Cards, tiles, month switcher, empty states, budget bar |
@@ -138,9 +136,9 @@ Deliberately different from the app that inspired the feature set:
 
 - **Name & icon** — InnerForge, an anvil/forge mark, not a wallet
 - **Type scale** — heavy weights, tight letter-spacing (−0.3 to −1.2)
-- **Surfaces** — 18–22 px radii, flat cards on a tinted canvas, no drop shadows
-- **Colour** — one strong seed per theme, everything else neutral greys
-- **Hero** — a gradient balance card with account pills, not a plain total
+- **Surfaces** — softly outlined cards on a calm light canvas or near-black dark canvas
+- **Colour** — restrained red accents over black/neutral surfaces, with green reserved for income and savings
+- **Hero** — a red-black gradient header with a savings status, search and monthly Income / Spent / Balance cards
 - **Charts** — paired bars per month, ring donut, calendar heat map
 
 ---

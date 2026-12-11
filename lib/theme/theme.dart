@@ -1,258 +1,274 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Brand constants for the quick-commerce inspired look.
-/// Bright brand yellow, near-black ink, hairline outlines, white canvas.
-class Brand {
-  static const yellow = Color(0xFFF8CB46);
-  static const yellowSoft = Color(0xFFFFF4D1);
-  static const ink = Color(0xFF1C1C1C);
-  static const inkSoft = Color(0xFF6B6B6B);
-  static const green = Color(0xFF0C831F);
-  static const red = Color(0xFFE02020);
-  static const canvas = Color(0xFFF7F7F7);
-  static const hairline = Color(0xFFEAEAEA);
-  static const surface = Color(0xFFFFFFFF);
-
-  /// Pastel fills used by the quick-action tiles and category dots.
-  static const pastels = <Color>[
-    Color(0xFFFFF4D1),
-    Color(0xFFE9F7EC),
-    Color(0xFFEDF1FF),
-    Color(0xFFFFEDEF),
-    Color(0xFFF3EEFF),
-    Color(0xFFE8F6F8),
-  ];
-}
-
-/// Lets widgets ask "am I drawing in the bazaar theme?" without hard-coding
-/// a theme index everywhere. Zero effect on the other palettes.
-class BazaarStyle extends ThemeExtension<BazaarStyle> {
-  final bool enabled;
+/// Theme-aware colours for the red-and-black InnerForge identity.
+class ForgeColors extends ThemeExtension<ForgeColors> {
+  final bool isDark;
+  final Color canvas;
+  final Color surface;
+  final Color surfaceAlt;
+  final Color ink;
+  final Color inkSoft;
   final Color hairline;
-  final Color yellow;
-  final double radius;
-
-  const BazaarStyle({
-    required this.enabled,
-    this.hairline = Brand.hairline,
-    this.yellow = Brand.yellow,
-    this.radius = 14,
-  });
-
-  @override
-  BazaarStyle copyWith({
-    bool? enabled,
-    Color? hairline,
-    Color? yellow,
-    double? radius,
-  }) {
-    return BazaarStyle(
-      enabled: enabled ?? this.enabled,
-      hairline: hairline ?? this.hairline,
-      yellow: yellow ?? this.yellow,
-      radius: radius ?? this.radius,
-    );
-  }
-
-  @override
-  BazaarStyle lerp(ThemeExtension<BazaarStyle>? other, double t) {
-    if (other is! BazaarStyle) return this;
-    return BazaarStyle(
-      enabled: t < 0.5 ? enabled : other.enabled,
-      hairline: Color.lerp(hairline, other.hairline, t)!,
-      yellow: Color.lerp(yellow, other.yellow, t)!,
-      radius: radius + (other.radius - radius) * t,
-    );
-  }
-}
-
-class Palettes {
-  final String name;
-  final Color seed;
-  final Brightness brightness;
-  final Color warning;
+  final Color accent;
+  final Color accentSoft;
+  final Color accentText;
+  final Color onAccent;
+  final Color headerStart;
+  final Color headerEnd;
+  final Color headerText;
+  final Color headerChip;
+  final Color success;
+  final Color successSoft;
   final Color danger;
-  final bool bazaar;
+  final Color warning;
+  final Color transfer;
 
-  const Palettes({
-    required this.name,
-    required this.seed,
-    required this.brightness,
-    required this.warning,
+  const ForgeColors({
+    required this.isDark,
+    required this.canvas,
+    required this.surface,
+    required this.surfaceAlt,
+    required this.ink,
+    required this.inkSoft,
+    required this.hairline,
+    required this.accent,
+    required this.accentSoft,
+    required this.accentText,
+    required this.onAccent,
+    required this.headerStart,
+    required this.headerEnd,
+    required this.headerText,
+    required this.headerChip,
+    required this.success,
+    required this.successSoft,
     required this.danger,
-    this.bazaar = false,
+    required this.warning,
+    required this.transfer,
   });
-}
 
-const List<Palettes> kPalettes = [
-  // 0 — the quick-commerce inspired theme (default for new installs)
-  Palettes(
-    name: 'Bazaar Yellow',
-    seed: Brand.yellow,
-    brightness: Brightness.light,
-    warning: Color(0xFFB47B00),
-    danger: Brand.red,
-    bazaar: true,
-  ),
-  Palettes(
-    name: 'Forge Indigo',
-    seed: Color(0xFF4C5FD5),
-    brightness: Brightness.light,
-    warning: Color(0xFFF2994A),
-    danger: Color(0xFFEB5757),
-  ),
-  Palettes(
-    name: 'Ember',
-    seed: Color(0xFFE2574C),
-    brightness: Brightness.light,
-    warning: Color(0xFFE9A23B),
-    danger: Color(0xFFC0392B),
-  ),
-  Palettes(
-    name: 'Forest',
-    seed: Color(0xFF2E9E6B),
-    brightness: Brightness.light,
-    warning: Color(0xFFD9A21B),
-    danger: Color(0xFFD0453B),
-  ),
-  Palettes(
-    name: 'Ocean',
-    seed: Color(0xFF1B7FC4),
-    brightness: Brightness.light,
-    warning: Color(0xFFE08D3C),
-    danger: Color(0xFFD14B4B),
-  ),
-  Palettes(
-    name: 'Midnight',
-    seed: Color(0xFF6C7BFF),
-    brightness: Brightness.dark,
-    warning: Color(0xFFFFB74D),
-    danger: Color(0xFFFF6B6B),
-  ),
-  Palettes(
-    name: 'Graphite',
-    seed: Color(0xFF7A8CA3),
-    brightness: Brightness.dark,
-    warning: Color(0xFFFFC46B),
-    danger: Color(0xFFFF7A7A),
-  ),
-];
-
-/// Hand-built scheme for the bazaar theme: Material's `fromSeed` turns yellow
-/// into olive, which is exactly the look we are avoiding.
-ColorScheme _bazaarScheme() {
-  return const ColorScheme.light(
-    primary: Brand.yellow,
-    onPrimary: Brand.ink,
-    primaryContainer: Brand.yellowSoft,
-    onPrimaryContainer: Brand.ink,
-    secondary: Brand.green,
-    onSecondary: Colors.white,
-    secondaryContainer: Color(0xFFE9F7EC),
-    onSecondaryContainer: Color(0xFF07541A),
-    tertiary: Color(0xFF1668E3),
-    onTertiary: Colors.white,
-    surface: Brand.surface,
-    onSurface: Brand.ink,
-    onSurfaceVariant: Brand.inkSoft,
-    error: Brand.red,
-    onError: Colors.white,
-    outline: Brand.hairline,
-    outlineVariant: Brand.hairline,
-    shadow: Color(0x14000000),
+  static const light = ForgeColors(
+    isDark: false,
+    canvas: Color(0xFFF4F5F7),
+    surface: Color(0xFFFFFFFF),
+    surfaceAlt: Color(0xFFFAFAFC),
+    ink: Color(0xFF17181D),
+    inkSoft: Color(0xFF646B75),
+    hairline: Color(0xFFE2E4E8),
+    accent: Color(0xFFD6324F),
+    accentSoft: Color(0xFFFCE8ED),
+    accentText: Color(0xFF9A2339),
+    onAccent: Color(0xFFFFFFFF),
+    headerStart: Color(0xFF17171C),
+    headerEnd: Color(0xFF471421),
+    headerText: Color(0xFFFFFFFF),
+    headerChip: Color(0xFFFFFFFF),
+    success: Color(0xFF16834A),
+    successSoft: Color(0xFFE8F5EC),
+    danger: Color(0xFFD6324F),
+    warning: Color(0xFFAD7011),
+    transfer: Color(0xFF2E6BC6),
   );
+
+  static const dark = ForgeColors(
+    isDark: true,
+    canvas: Color(0xFF090A0D),
+    surface: Color(0xFF13151A),
+    surfaceAlt: Color(0xFF1B1E25),
+    ink: Color(0xFFF3F4F6),
+    inkSoft: Color(0xFFA5AAB4),
+    hairline: Color(0xFF2B2F38),
+    accent: Color(0xFFC8102E),
+    accentSoft: Color(0xFF3A0B15),
+    accentText: Color(0xFFFFD0D8),
+    onAccent: Color(0xFFFFFFFF),
+    headerStart: Color(0xFF08090C),
+    headerEnd: Color(0xFF30000A),
+    headerText: Color(0xFFF8F8FA),
+    headerChip: Color(0xFF241018),
+    success: Color(0xFF48C486),
+    successSoft: Color(0xFF14271F),
+    danger: Color(0xFFE74B60),
+    warning: Color(0xFFE8B44C),
+    transfer: Color(0xFF78A9F8),
+  );
+
+  static ForgeColors of(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.extension<ForgeColors>() ??
+        (theme.brightness == Brightness.dark ? dark : light);
+  }
+
+  @override
+  ForgeColors copyWith({
+    bool? isDark,
+    Color? canvas,
+    Color? surface,
+    Color? surfaceAlt,
+    Color? ink,
+    Color? inkSoft,
+    Color? hairline,
+    Color? accent,
+    Color? accentSoft,
+    Color? accentText,
+    Color? onAccent,
+    Color? headerStart,
+    Color? headerEnd,
+    Color? headerText,
+    Color? headerChip,
+    Color? success,
+    Color? successSoft,
+    Color? danger,
+    Color? warning,
+    Color? transfer,
+  }) {
+    return ForgeColors(
+      isDark: isDark ?? this.isDark,
+      canvas: canvas ?? this.canvas,
+      surface: surface ?? this.surface,
+      surfaceAlt: surfaceAlt ?? this.surfaceAlt,
+      ink: ink ?? this.ink,
+      inkSoft: inkSoft ?? this.inkSoft,
+      hairline: hairline ?? this.hairline,
+      accent: accent ?? this.accent,
+      accentSoft: accentSoft ?? this.accentSoft,
+      accentText: accentText ?? this.accentText,
+      onAccent: onAccent ?? this.onAccent,
+      headerStart: headerStart ?? this.headerStart,
+      headerEnd: headerEnd ?? this.headerEnd,
+      headerText: headerText ?? this.headerText,
+      headerChip: headerChip ?? this.headerChip,
+      success: success ?? this.success,
+      successSoft: successSoft ?? this.successSoft,
+      danger: danger ?? this.danger,
+      warning: warning ?? this.warning,
+      transfer: transfer ?? this.transfer,
+    );
+  }
+
+  @override
+  ForgeColors lerp(ThemeExtension<ForgeColors>? other, double t) {
+    if (other is! ForgeColors) return this;
+    return ForgeColors(
+      isDark: t < 0.5 ? isDark : other.isDark,
+      canvas: Color.lerp(canvas, other.canvas, t)!,
+      surface: Color.lerp(surface, other.surface, t)!,
+      surfaceAlt: Color.lerp(surfaceAlt, other.surfaceAlt, t)!,
+      ink: Color.lerp(ink, other.ink, t)!,
+      inkSoft: Color.lerp(inkSoft, other.inkSoft, t)!,
+      hairline: Color.lerp(hairline, other.hairline, t)!,
+      accent: Color.lerp(accent, other.accent, t)!,
+      accentSoft: Color.lerp(accentSoft, other.accentSoft, t)!,
+      accentText: Color.lerp(accentText, other.accentText, t)!,
+      onAccent: Color.lerp(onAccent, other.onAccent, t)!,
+      headerStart: Color.lerp(headerStart, other.headerStart, t)!,
+      headerEnd: Color.lerp(headerEnd, other.headerEnd, t)!,
+      headerText: Color.lerp(headerText, other.headerText, t)!,
+      headerChip: Color.lerp(headerChip, other.headerChip, t)!,
+      success: Color.lerp(success, other.success, t)!,
+      successSoft: Color.lerp(successSoft, other.successSoft, t)!,
+      danger: Color.lerp(danger, other.danger, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
+      transfer: Color.lerp(transfer, other.transfer, t)!,
+    );
+  }
 }
 
-ThemeData buildTheme(int themeIndex) {
-  final palette = kPalettes[themeIndex.clamp(0, kPalettes.length - 1)];
-  final isBazaar = palette.bazaar;
-  final isDark = palette.brightness == Brightness.dark;
-  final scheme = isBazaar
-      ? _bazaarScheme()
-      : ColorScheme.fromSeed(
-          seedColor: palette.seed,
-          brightness: palette.brightness,
-        );
+/// Stored indexes 5 and 6 were the old dark palettes. Keep them dark for
+/// existing installs; the new appearance switch stores only 0 (light) or 5.
+bool isDarkThemeIndex(int index) => index == 5 || index == 6;
+
+
+/// Compatibility adapter for stored theme indexes from older releases.
+ThemeData buildTheme(int themeIndex) =>
+    buildAppearanceTheme(isDark: isDarkThemeIndex(themeIndex));
+
+ThemeData buildAppearanceTheme({required bool isDark}) {
+  final brightness = isDark ? Brightness.dark : Brightness.light;
+  final colors = isDark ? ForgeColors.dark : ForgeColors.light;
+  final scheme = ColorScheme.fromSeed(
+    seedColor: colors.accent,
+    brightness: brightness,
+  ).copyWith(
+    primary: colors.accent,
+    onPrimary: colors.onAccent,
+    primaryContainer: colors.accentSoft,
+    onPrimaryContainer: colors.accentText,
+    secondary: colors.success,
+    onSecondary: isDark ? colors.canvas : Colors.white,
+    secondaryContainer: colors.successSoft,
+    onSecondaryContainer: colors.success,
+    tertiary: colors.transfer,
+    onTertiary: isDark ? colors.canvas : colors.onAccent,
+    error: colors.danger,
+    onError: isDark ? colors.canvas : colors.onAccent,
+    surface: colors.surface,
+    onSurface: colors.ink,
+    onSurfaceVariant: colors.inkSoft,
+    outline: colors.hairline,
+    outlineVariant: colors.hairline,
+  );
 
   return ThemeData(
     useMaterial3: true,
+    brightness: brightness,
     colorScheme: scheme,
-    scaffoldBackgroundColor: isBazaar
-        ? Brand.canvas
-        : (isDark ? const Color(0xFF121418) : const Color(0xFFF7F8FB)),
-    extensions: [
-      BazaarStyle(
-        enabled: isBazaar,
-        hairline: Brand.hairline,
-        yellow: Brand.yellow,
-        radius: 14,
-      ),
-    ],
+    scaffoldBackgroundColor: Colors.transparent,
+    canvasColor: colors.canvas,
+    extensions: [colors],
     appBarTheme: AppBarTheme(
-      backgroundColor: isBazaar
-          ? Brand.surface
-          : (isDark ? const Color(0xFF121418) : const Color(0xFFF7F8FB)),
+      backgroundColor: Colors.transparent,
+      foregroundColor: colors.ink,
       elevation: 0,
       scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
       centerTitle: false,
       titleTextStyle: TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.w800,
-        letterSpacing: -0.5,
-        color: scheme.onSurface,
+        letterSpacing: -0.4,
+        color: colors.ink,
       ),
-      iconTheme: IconThemeData(color: scheme.onSurface),
+      iconTheme: IconThemeData(color: colors.ink),
       systemOverlayStyle:
           isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
     ),
     cardTheme: CardThemeData(
       elevation: 0,
-      color: isDark ? const Color(0xFF1B1F26) : Brand.surface,
+      color: colors.surface,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(isBazaar ? 14 : 18),
-        side: isBazaar
-            ? const BorderSide(color: Brand.hairline, width: 1)
-            : BorderSide.none,
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colors.hairline),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: isBazaar
-          ? Brand.surface
-          : (isDark ? const Color(0xFF1B1F26) : Colors.white),
+      fillColor: colors.surfaceAlt,
       hintStyle: TextStyle(
         fontSize: 14,
-        color: scheme.onSurface.withValues(alpha: 0.45),
+        color: colors.inkSoft,
       ),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(isBazaar ? 12 : 14),
-        borderSide: isBazaar
-            ? const BorderSide(color: Brand.hairline)
-            : BorderSide.none,
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: colors.hairline),
       ),
-      enabledBorder: isBazaar
-          ? OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Brand.hairline),
-            )
-          : null,
-      focusedBorder: isBazaar
-          ? OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Brand.ink, width: 1.2),
-            )
-          : null,
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: colors.hairline),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: colors.accent, width: 1.6),
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: Size.fromHeight(isBazaar ? 46.0 : 52.0),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(isBazaar ? 10 : 14),
-        ),
+        backgroundColor: colors.accent,
+        foregroundColor: colors.onAccent,
+        minimumSize: const Size.fromHeight(48),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         textStyle: const TextStyle(
           fontSize: 15,
           fontWeight: FontWeight.w700,
@@ -260,62 +276,90 @@ ThemeData buildTheme(int themeIndex) {
         ),
       ),
     ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: colors.accent,
+        side: BorderSide(color: colors.hairline),
+      ),
+    ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: isBazaar ? Brand.ink : null,
+        foregroundColor: colors.accent,
         textStyle: const TextStyle(fontWeight: FontWeight.w700),
       ),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: Brand.surface,
-      side: BorderSide(
-        color: isBazaar ? Brand.hairline : Colors.transparent,
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(isBazaar ? 9 : 99),
-      ),
+      backgroundColor: colors.surfaceAlt,
+      side: BorderSide(color: colors.hairline),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       labelStyle: TextStyle(
         fontSize: 12.5,
         fontWeight: FontWeight.w600,
-        color: isBazaar ? Brand.ink : null,
+        color: colors.ink,
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Brand.surface,
+      backgroundColor: colors.surface,
       elevation: 0,
-      height: isBazaar ? 64 : 72,
-      indicatorColor: isBazaar ? Brand.yellowSoft : null,
+      height: 66,
+      indicatorColor: colors.accentSoft,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       labelTextStyle: WidgetStateProperty.resolveWith((states) {
         final selected = states.contains(WidgetState.selected);
         return TextStyle(
           fontSize: 10.5,
           fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-          color: selected
-              ? Brand.ink
-              : Brand.ink.withValues(alpha: 0.55),
+          color: selected ? colors.accent : colors.inkSoft,
         );
       }),
       iconTheme: WidgetStateProperty.resolveWith((states) {
         final selected = states.contains(WidgetState.selected);
         return IconThemeData(
           size: 22,
-          color: selected ? Brand.ink : Brand.ink.withValues(alpha: 0.55),
+          color: selected ? colors.accent : colors.inkSoft,
         );
       }),
     ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: colors.accent,
+      foregroundColor: colors.onAccent,
+    ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: Brand.ink,
+      backgroundColor: isDark ? colors.surfaceAlt : colors.ink,
       contentTextStyle: const TextStyle(
         color: Colors.white,
         fontWeight: FontWeight.w600,
       ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
-    dividerTheme: DividerThemeData(
-      color: isBazaar ? Brand.hairline : scheme.onSurface.withValues(alpha: 0.07),
-      thickness: 1,
+    dividerTheme: DividerThemeData(color: colors.hairline, thickness: 1),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: colors.surface,
+      modalBackgroundColor: colors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
     ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: colors.surface,
+      surfaceTintColor: Colors.transparent,
+    ),
+    listTileTheme: ListTileThemeData(
+      iconColor: colors.inkSoft,
+      textColor: colors.ink,
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? colors.onAccent : colors.inkSoft),
+      trackColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? colors.accent : colors.hairline),
+    ),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: colors.accent,
+      selectionColor: colors.accent.withValues(alpha: 0.25),
+      selectionHandleColor: colors.accent,
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: colors.accent),
   );
 }

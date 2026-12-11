@@ -102,10 +102,11 @@ class AppState extends ChangeNotifier {
     return _db.periodTotals(startOfMonth(month), endOfMonth(month));
   }
 
-  Future<Map<int, double>> spentThisMonth() {
-    final now = DateTime.now();
-    return _db.spentPerCategory(startOfMonth(now), endOfMonth(now));
+  Future<Map<int, double>> spentForMonth(DateTime month) {
+    return _db.spentPerCategory(startOfMonth(month), endOfMonth(month));
   }
+
+  Future<Map<int, double>> spentThisMonth() => spentForMonth(DateTime.now());
 
   Future<Map<int, ({double income, double expense})>> calendarTotals(
           DateTime month) =>
@@ -198,8 +199,8 @@ class AppState extends ChangeNotifier {
     await reload();
   }
 
-  Future<void> setTheme(int index) => updateSettings(
-        settings.copyWith(themeIndex: index),
+  Future<void> setDarkMode(bool enabled) => updateSettings(
+        settings.copyWith(themeIndex: enabled ? 5 : 0),
       );
 
   Future<void> setCurrency(String symbol, int decimals) => updateSettings(

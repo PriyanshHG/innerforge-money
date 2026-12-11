@@ -20,15 +20,18 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
   Future<void> _edit(BuildContext context, {TxCategory? existing}) async {
     final app = context.read<AppState>();
+    final hasTransactions = existing != null &&
+        (await app.filterTxns(categoryId: existing.id, limit: 1)).isNotEmpty;
     final nameController = TextEditingController(text: existing?.name ?? '');
     final budgetController = TextEditingController(
-      text: existing?.budget == null ? '' : existing!.budget!.toStringAsFixed(0),
+      text: existing?.budget?.toString() ?? '',
     );
     var icon = existing?.icon ?? 'category';
     var colorHex = existing?.colorHex ?? kCategoryColors.first;
     var type = existing?.type == TxnType.transfer
         ? _tab
         : (existing?.type ?? _tab);
+    String? budgetError;
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -71,9 +74,17 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   ],
                   selected: {type},
                   showSelectedIcon: false,
-                  onSelectionChanged: (s) =>
-                      setSheetState(() => type = s.first),
+                  onSelectionChanged: hasTransactions
+                      ? null
+                      : (s) => setSheetState(() => type = s.first),
                 ),
+                if (hasTransactions) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Type is locked because this category has saved records.',
+                    style: Theme.of(ctx).textTheme.bodySmall,
+                  ),
+                ],
                 const SizedBox(height: 18),
                 Text('Icon', style: Theme.of(ctx).textTheme.labelMedium),
                 const SizedBox(height: 8),
@@ -136,15 +147,35 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                     controller: budgetController,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
+                    onChanged: (_) {
+                      if (budgetError != null) {
+                        setSheetState(() => budgetError = null);
+                      }
+                    },
                     decoration: InputDecoration(
                       hintText: 'Monthly budget (optional)',
                       prefixText: '${app.currency} ',
+                      errorText: budgetError,
                     ),
                   ),
                 ],
                 const SizedBox(height: 22),
                 FilledButton(
-                  onPressed: () => Navigator.pop(ctx, true),
+                  onPressed: () {
+                    final rawBudget = budgetController.text.trim();
+                    final budget = rawBudget.isEmpty
+                        ? null
+                        : double.tryParse(rawBudget.replaceAll(',', '.'));
+                    if (type == TxnType.expense &&
+                        rawBudget.isNotEmpty &&
+                        (budget == null || !budget.isFinite || budget <= 0)) {
+                      setSheetState(() {
+                        budgetError = 'Enter a budget greater than zero';
+                      });
+                      return;
+                    }
+                    Navigator.pop(ctx, true);
+                  },
                   child: Text(existing == null ? 'Create' : 'Save'),
                 ),
               ],
@@ -158,6 +189,12 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     final name = nameController.text.trim();
     if (name.isEmpty) return;
     final budgetText = budgetController.text.trim();
+    final parsedBudget = budgetText.isEmpty
+        ? null
+        : double.tryParse(budgetText.replaceAll(',', '.'));
+    final budget = budgetText.isEmpty
+        ? null
+        : (parsedBudget ?? existing?.budget);
     await app.saveCategory(
       TxCategory(
         id: existing?.id,
@@ -165,9 +202,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         icon: icon,
         colorHex: colorHex,
         type: existing?.type == TxnType.transfer ? TxnType.transfer : type,
-        budget: budgetText.isEmpty
-            ? null
-            : double.tryParse(budgetText.replaceAll(',', '.')),
+        budget: budget,
         sortOrder: existing?.sortOrder ?? app.categories.length,
         active: existing?.active ?? true,
       ),

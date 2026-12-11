@@ -6,23 +6,115 @@ import 'package:innerforge_money/utils/format.dart';
 import 'package:innerforge_money/utils/icons.dart';
 import 'package:innerforge_money/widgets/common.dart';
 import 'package:innerforge_money/widgets/month_switcher.dart';
+import 'package:innerforge_money/widgets/page_background.dart';
+import 'package:innerforge_money/widgets/startup_loading_screen.dart';
 
 /// Light-weight widget checks: no database, no provider, so this compiles
 /// quickly and runs anywhere. Proves the presentation layer builds and lays
-/// out correctly inside every theme.
+/// out correctly in both appearances.
 void main() {
   Widget wrap(Widget child, {int theme = 0}) => MaterialApp(
         theme: buildTheme(theme),
         home: Scaffold(body: child),
       );
 
-  testWidgets('all six themes build valid ColorSchemes', (tester) async {
-    for (var i = 0; i < kPalettes.length; i++) {
-      await tester.pumpWidget(wrap(const Text('ok'), theme: i));
+  testWidgets('light and dark appearances build red-and-black schemes',
+      (tester) async {
+    for (final index in [0, 5, 6]) {
+      await tester.pumpWidget(wrap(const Text('ok'), theme: index));
       await tester.pumpAndSettle();
       expect(find.text('ok'), findsOneWidget);
-      expect(kPalettes[i].name, isNotEmpty);
+      final theme = Theme.of(tester.element(find.text('ok')));
+      final colors = ForgeColors.of(tester.element(find.text('ok')));
+      expect(theme.brightness, index == 0 ? Brightness.light : Brightness.dark);
+      expect(theme.colorScheme.primary, colors.accent);
+      expect(colors.headerStart, isNot(colors.canvas));
     }
+  });
+
+  testWidgets('startup loader shows InnerForge branding without a bar',
+      (tester) async {
+    for (final theme in [0, 5]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(theme),
+          home: const StartupLoadingScreen(),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 180));
+
+      expect(find.text('INNERFORGE'), findsOneWidget);
+      expect(find.text('MONEY MANAGER'), findsOneWidget);
+      expect(find.text('Preparing your dashboard'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.byType(CustomPaint), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Image &&
+              widget.image is AssetImage &&
+              (widget.image as AssetImage).assetName ==
+                  'assets/backgrounds/innerforge_wave_background.png',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('page routes do not show the startup loader', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: FilledButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const Scaffold(
+                      body: Center(child: Text('Details page')),
+                    ),
+                  ),
+                ),
+                child: const Text('Open page'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open page'));
+    await tester.pumpAndSettle();
+    expect(find.text('Details page'), findsOneWidget);
+    expect(find.text('Preparing your dashboard'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('shared image background renders in light and dark modes',
+      (tester) async {
+    for (final theme in [0, 5]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(theme),
+          home: ForgePageBackground(
+            isDark: theme != 0,
+            child: const Scaffold(
+              backgroundColor: Colors.transparent,
+              body: Center(child: Text('page content')),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(find.text('page content'), findsOneWidget);
+      expect(find.byType(Image), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('SurfaceCard, TintedIcon and BudgetBar lay out', (tester) async {
@@ -117,6 +209,13 @@ void main() {
     expect(dayLabel(now.subtract(const Duration(days: 1))), 'Yesterday');
     expect(monthLabel(DateTime(2026, 3, 1)), 'Mar 2026');
     expect(startOfMonth(DateTime(2026, 3, 17)), DateTime(2026, 3, 1));
+  });
+
+  test('legacy appearance indexes keep existing light or dark behavior', () {
+    expect(AppSettings(themeIndex: 0).isDarkMode, isFalse);
+    expect(AppSettings(themeIndex: 4).isDarkMode, isFalse);
+    expect(AppSettings(themeIndex: 5).isDarkMode, isTrue);
+    expect(AppSettings(themeIndex: 6).isDarkMode, isTrue);
   });
 
   test('model copyWith keeps or overrides the right fields', () {

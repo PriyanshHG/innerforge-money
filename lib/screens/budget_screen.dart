@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models.dart';
 import '../state.dart';
+import '../theme/theme.dart';
 import '../utils/icons.dart';
 import '../widgets/common.dart';
 import '../widgets/month_switcher.dart';
@@ -28,15 +29,27 @@ class _BudgetScreenState extends State<BudgetScreen> {
 
   Future<void> _load() async {
     final app = context.read<AppState>();
-    final spent = await app.spentThisMonth();
+    final spent = await app.spentForMonth(_month);
     if (!mounted) return;
     setState(() => _spent = spent);
+  }
+
+  Future<void> _addExpense(TxCategory category) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => TxnEditorScreen(
+          initialType: TxnType.expense,
+          initialCategoryId: category.id,
+        ),
+      ),
+    );
+    await _load();
   }
 
   Future<void> _editBudget(TxCategory c) async {
     final app = context.read<AppState>();
     final controller = TextEditingController(
-      text: c.budget == null ? '' : c.budget!.toStringAsFixed(0),
+      text: c.budget?.toString() ?? '',
     );
     final value = await showDialog<double?>(
       context: context,
@@ -124,7 +137,10 @@ class _BudgetScreenState extends State<BudgetScreen> {
         children: [
           MonthSwitcher(
             month: _month,
-            onChanged: (m) => setState(() => _month = m),
+            onChanged: (m) {
+              setState(() => _month = m);
+              _load();
+            },
           ),
           const SizedBox(height: 10),
           Container(
@@ -137,7 +153,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Remaining this month',
+                  'Remaining for selected month',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                   ),
@@ -181,13 +197,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     spent: _spent[expenseCats[i].id] ?? 0,
                     app: app,
                     onEdit: () => _editBudget(expenseCats[i]),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => TxnEditorScreen(
-                          initialType: TxnType.expense,
-                        ),
-                      ),
-                    ),
+                    onTap: () => _addExpense(expenseCats[i]),
                   ),
                   if (i != expenseCats.length - 1) const Divider(height: 18),
                 ],
@@ -233,7 +243,7 @@ class _BudgetCategoryRow extends StatelessWidget {
         ? (over
             ? theme.colorScheme.error
             : ratio > 0.85
-                ? const Color(0xFFF2994A)
+                ? ForgeColors.of(context).warning
                 : colorFromHex(category.colorHex))
         : colorFromHex(category.colorHex);
 

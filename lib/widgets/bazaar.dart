@@ -2,17 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/theme.dart';
 
-/// True when the user picked the bazaar theme. Widgets use this to switch to
-/// the denser, bordered, quick-commerce layout.
-bool isBazaar(BuildContext context) =>
-    Theme.of(context).extension<BazaarStyle>()?.enabled ?? false;
-
-Color get kInk => Brand.ink;
-Color get kInkSoft => Brand.inkSoft;
-Color get kHairline => Brand.hairline;
-
-/// Small square tile with a pastel icon block — the quick-commerce
-/// "quick action" pattern.
+/// Small square tile for a primary money action.
 class QuickActionTile extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -31,48 +21,49 @@ class QuickActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = ForgeColors.of(context);
     return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
+      color: colors.surface,
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 13),
+          padding: const EdgeInsets.fromLTRB(12, 12, 10, 13),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: kHairline),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: colors.hairline),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 34,
-                height: 34,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
-                  color: tint.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(10),
+                  color: tint.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(11),
                 ),
-                child: Icon(icon, size: 18, color: tint),
+                child: Icon(icon, size: 19, color: tint),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 11),
               Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.1,
-                  color: Brand.ink,
+                  color: colors.ink,
                 ),
               ),
-              const SizedBox(height: 1),
+              const SizedBox(height: 2),
               Text(
                 subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 10.5, color: Brand.inkSoft),
+                style: TextStyle(fontSize: 10.5, color: colors.inkSoft),
               ),
             ],
           ),
@@ -82,46 +73,51 @@ class QuickActionTile extends StatelessWidget {
   }
 }
 
-/// White rounded search field that sits inside the yellow header.
+/// Themed search entry point placed inside the home hero.
 class HeaderSearchBar extends StatelessWidget {
   final String hint;
   final VoidCallback? onTap;
-  final bool readOnly;
 
   const HeaderSearchBar({
     super.key,
-    this.hint = 'Search expenses, notes…',
+    this.hint = 'Search transactions, notes…',
     this.onTap,
-    this.readOnly = true,
   });
 
   @override
   Widget build(BuildContext context) {
+    final colors = ForgeColors.of(context);
     return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(10),
+      color: colors.headerChip,
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
         child: Container(
-          height: 44,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 13),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: colors.isDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : colors.hairline,
+            ),
+          ),
           child: Row(
             children: [
-              const Icon(Icons.search, size: 20, color: Brand.ink),
-              const SizedBox(width: 8),
+              Icon(Icons.search_rounded, size: 20, color: colors.inkSoft),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   hint,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    color: Brand.inkSoft,
-                  ),
+                  style: TextStyle(fontSize: 13.5, color: colors.inkSoft),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const Icon(Icons.mic_none, size: 19, color: Brand.ink),
+              Icon(Icons.arrow_forward_rounded,
+                  size: 18, color: colors.inkSoft.withValues(alpha: 0.75)),
             ],
           ),
         ),
@@ -130,7 +126,7 @@ class HeaderSearchBar extends StatelessWidget {
   }
 }
 
-/// Compact stat used inside the header strip: label on top, value below.
+/// Compact summary stat used in the home hero.
 class StatPill extends StatelessWidget {
   final String label;
   final String value;
@@ -147,41 +143,53 @@ class StatPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = ForgeColors.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      constraints: const BoxConstraints(minHeight: 74),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: kHairline),
+        color: colors.headerChip,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: colors.isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : colors.hairline,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Row(
             children: [
-              Icon(icon, size: 12, color: color),
-              const SizedBox(width: 4),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: Brand.inkSoft,
+              Icon(icon, size: 13, color: color),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  label.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    letterSpacing: 0.45,
+                    fontWeight: FontWeight.w700,
+                    color: colors.inkSoft,
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: 7),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
               value,
-              style: const TextStyle(
-                fontSize: 13.5,
+              style: TextStyle(
+                fontSize: 14,
                 fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
-                color: Brand.ink,
+                letterSpacing: -0.35,
+                color: colors.ink,
               ),
             ),
           ),
@@ -210,18 +218,19 @@ class AccountChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = ForgeColors.of(context);
     return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
+      color: colors.surface,
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         child: Container(
-          width: 132,
+          width: 140,
           padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: kHairline),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: colors.hairline),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -230,24 +239,24 @@ class AccountChip extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    width: 24,
-                    height: 24,
+                    width: 25,
+                    height: 25,
                     decoration: BoxDecoration(
-                      color: Brand.yellowSoft,
-                      borderRadius: BorderRadius.circular(7),
+                      color: colors.accentSoft,
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(icon, size: 14, color: Brand.ink),
+                    child: Icon(icon, size: 14, color: colors.accent),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 7),
                   Expanded(
                     child: Text(
                       name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
-                        color: Brand.ink,
+                        color: colors.ink,
                       ),
                     ),
                   ),
@@ -264,7 +273,7 @@ class AccountChip extends StatelessWidget {
                     fontSize: 14.5,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.4,
-                    color: negative ? Brand.red : Brand.ink,
+                    color: negative ? colors.danger : colors.ink,
                   ),
                 ),
               ),
@@ -276,7 +285,7 @@ class AccountChip extends StatelessWidget {
   }
 }
 
-/// Circular category shortcut, mirroring the grocery aisle chips.
+/// Category shortcut for quick expense entry.
 class CategoryShortcut extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -293,11 +302,12 @@ class CategoryShortcut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = ForgeColors.of(context);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(14),
       child: SizedBox(
-        width: 62,
+        width: 66,
         child: Column(
           children: [
             Container(
@@ -305,9 +315,9 @@ class CategoryShortcut extends StatelessWidget {
               height: 52,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(15),
               ),
-              child: Icon(icon, size: 24, color: color),
+              child: Icon(icon, size: 23, color: color),
             ),
             const SizedBox(height: 6),
             Text(
@@ -315,10 +325,10 @@ class CategoryShortcut extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: Brand.ink,
+                color: colors.ink,
               ),
             ),
           ],
@@ -328,7 +338,7 @@ class CategoryShortcut extends StatelessWidget {
   }
 }
 
-/// Section title row in the quick-commerce style: bold label, small action.
+/// Section title row with a compact trailing action.
 class StripHeader extends StatelessWidget {
   final String title;
   final String? action;
@@ -343,6 +353,7 @@ class StripHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = ForgeColors.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 10),
       child: Row(
@@ -350,30 +361,34 @@ class StripHeader extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.3,
-                color: Brand.ink,
+                color: colors.ink,
               ),
             ),
           ),
           if (action != null)
-            GestureDetector(
+            InkWell(
               onTap: onAction,
-              child: Row(
-                children: [
-                  Text(
-                    action!,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: Brand.green,
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                child: Row(
+                  children: [
+                    Text(
+                      action!,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: colors.accent,
+                      ),
                     ),
-                  ),
-                  const Icon(Icons.chevron_right,
-                      size: 15, color: Brand.green),
-                ],
+                    Icon(Icons.chevron_right,
+                        size: 16, color: colors.accent),
+                  ],
+                ),
               ),
             ),
         ],
@@ -405,103 +420,111 @@ class _AccountPickerSheetState extends State<AccountPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        4,
-        20,
-        MediaQuery.of(context).viewInsets.bottom + 20,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Where does your money live?',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.5,
-              color: Brand.ink,
-            ),
+    final colors = ForgeColors.of(context);
+    return SafeArea(
+      top: false,
+      left: false,
+      right: false,
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            4,
+            20,
+            MediaQuery.of(context).viewInsets.bottom + 20,
           ),
-          const SizedBox(height: 4),
-          const Text(
-            'Pick the accounts you want to track. You can add more later.',
-            style: TextStyle(fontSize: 12.5, color: Brand.inkSoft),
-          ),
-          const SizedBox(height: 18),
-          for (final preset in AccountPickerSheet.presets)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => setState(() {
-                  if (_selected.contains(preset.name)) {
-                    _selected.remove(preset.name);
-                  } else {
-                    _selected.add(preset.name);
-                  }
-                }),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: _selected.contains(preset.name)
-                          ? Brand.ink
-                          : kHairline,
-                      width: _selected.contains(preset.name) ? 1.4 : 1,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: Brand.yellowSoft,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Icon(preset.material,
-                            size: 18, color: Brand.ink),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          preset.name,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Brand.ink,
-                          ),
-                        ),
-                      ),
-                      Icon(
-                        _selected.contains(preset.name)
-                            ? Icons.check_circle
-                            : Icons.circle_outlined,
-                        size: 20,
-                        color: _selected.contains(preset.name)
-                            ? Brand.green
-                            : Brand.hairline,
-                      ),
-                    ],
-                  ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Where does your money live?',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                  color: colors.ink,
                 ),
               ),
-            ),
-          const SizedBox(height: 8),
-          FilledButton(
-            onPressed: _selected.isEmpty
-                ? null
-                : () => widget.onDone(_selected.toList()),
-            child: Text('Start with ${_selected.length} account'
-                '${_selected.length == 1 ? '' : 's'}'),
+              const SizedBox(height: 4),
+              Text(
+                'Pick the accounts you want to track. You can add more later.',
+                style: TextStyle(fontSize: 12.5, color: colors.inkSoft),
+              ),
+              const SizedBox(height: 18),
+              for (final preset in AccountPickerSheet.presets)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => setState(() {
+                      if (_selected.contains(preset.name)) {
+                        _selected.remove(preset.name);
+                      } else {
+                        _selected.add(preset.name);
+                      }
+                    }),
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: _selected.contains(preset.name)
+                              ? colors.accent
+                              : colors.hairline,
+                          width: _selected.contains(preset.name) ? 1.4 : 1,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: colors.accentSoft,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(preset.material,
+                                size: 18, color: colors.accent),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              preset.name,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: colors.ink,
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            _selected.contains(preset.name)
+                                ? Icons.check_circle
+                                : Icons.circle_outlined,
+                            size: 20,
+                            color: _selected.contains(preset.name)
+                                ? colors.accent
+                                : colors.hairline,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 8),
+              FilledButton(
+                onPressed: _selected.isEmpty
+                    ? null
+                    : () => widget.onDone(_selected.toList()),
+                child: Text('Start with ${_selected.length} account'
+                    '${_selected.length == 1 ? '' : 's'}'),
+              ),
+              const SizedBox(height: 4),
+            ],
           ),
-          const SizedBox(height: 4),
-        ],
+        ),
       ),
     );
   }

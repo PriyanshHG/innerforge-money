@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models.dart';
 import '../state.dart';
 import '../theme/theme.dart';
 import '../widgets/bazaar.dart';
@@ -8,10 +9,11 @@ import 'accounts_screen.dart';
 import 'analysis_screen.dart';
 import 'budget_screen.dart';
 import 'home_screen.dart';
+import 'ledger_screen.dart';
 import 'settings_screen.dart';
 import 'txn_editor.dart';
 
-/// Bottom-nav container: Home, Analysis, Budget, Accounts, Settings.
+/// Bottom-nav container: Home, Analysis, Expenses, Budget, Accounts, Settings.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -22,8 +24,16 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _index = 0;
 
+  void _selectTab(int index) {
+    if (index == _index) return;
+    setState(() {
+      _index = index;
+      _visited.add(index);
+    });
+  }
+
   /// Tabs are built the first time they are opened, so a cold start runs one
-  /// set of queries instead of five.
+  /// set of queries instead of loading every screen at once.
   final Set<int> _visited = {0};
 
   @override
@@ -32,8 +42,7 @@ class _AppShellState extends State<AppShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeAskAccounts());
   }
 
-  /// First run only: ask which wallets the user actually tracks, the way a
-  /// grocery app asks for your delivery location on open.
+  /// First run only: ask which financial accounts the user wants to track.
   Future<void> _maybeAskAccounts() async {
     final app = context.read<AppState>();
     if (app.settings.bazaarDone) return;
@@ -42,7 +51,7 @@ class _AppShellState extends State<AppShell> {
     final selection = await showModalBottomSheet<List<String>>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: ForgeColors.of(context).surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -76,6 +85,7 @@ class _AppShellState extends State<AppShell> {
   static const _pages = [
     HomeScreen(),
     AnalysisScreen(),
+    LedgerScreen(title: 'Expenses', fixedType: TxnType.expense),
     BudgetScreen(),
     AccountsScreen(),
     SettingsScreen(),
@@ -83,6 +93,7 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = ForgeColors.of(context);
     return Scaffold(
       body: IndexedStack(
         index: _index,
@@ -91,7 +102,9 @@ class _AppShellState extends State<AppShell> {
             _visited.contains(i) ? _pages[i] : const SizedBox.shrink(),
         ],
       ),
-      floatingActionButton: _index == 4
+      // HomeScreen already owns its branded add button; showing a second
+      // shell-level FAB there makes the two buttons overlap on small screens.
+      floatingActionButton: _index == 0 || _index == 5
           ? null
           : FloatingActionButton(
               onPressed: () => Navigator.of(context).push(
@@ -102,47 +115,45 @@ class _AppShellState extends State<AppShell> {
             ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border(
-            top: BorderSide(
-              color: isBazaar(context) ? Brand.hairline : Colors.transparent,
-            ),
-          ),
+          color: colors.surface,
+          border: Border(top: BorderSide(color: colors.hairline)),
         ),
         child: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() {
-          _index = i;
-          _visited.add(i);
-        }),
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.insights_outlined),
-            selectedIcon: Icon(Icons.insights),
-            label: 'Analysis',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.savings_outlined),
-            selectedIcon: Icon(Icons.savings),
-            label: 'Budget',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon: Icon(Icons.account_balance_wallet),
-            label: 'Accounts',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Settings',
-          ),
-        ],
+          selectedIndex: _index,
+          onDestinationSelected: _selectTab,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.dashboard_outlined),
+              selectedIcon: Icon(Icons.dashboard),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.insights_outlined),
+              selectedIcon: Icon(Icons.insights),
+              label: 'Analysis',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.receipt_long_outlined),
+              selectedIcon: Icon(Icons.receipt_long),
+              label: 'Expenses',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.savings_outlined),
+              selectedIcon: Icon(Icons.savings),
+              label: 'Budget',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.account_balance_wallet_outlined),
+              selectedIcon: Icon(Icons.account_balance_wallet),
+              label: 'Accounts',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.settings_outlined),
+              selectedIcon: Icon(Icons.settings),
+              label: 'Settings',
+            ),
+          ],
         ),
       ),
     );

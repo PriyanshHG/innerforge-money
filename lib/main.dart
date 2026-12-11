@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -6,6 +8,8 @@ import 'screens/passcode_screen.dart';
 import 'screens/shell.dart';
 import 'state.dart';
 import 'theme/theme.dart';
+import 'widgets/page_background.dart';
+import 'widgets/startup_loading_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,17 +27,20 @@ class InnerForgeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeIndex = context.select<AppState, int>(
-      (s) => s.settings.themeIndex,
+    final isDarkMode = context.select<AppState, bool>(
+      (s) => s.settings.isDarkMode,
     );
 
     return MaterialApp(
       title: 'InnerForge Money',
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(themeIndex),
-      themeMode: kPalettes[themeIndex].brightness == Brightness.dark
-          ? ThemeMode.dark
-          : ThemeMode.light,
+      theme: buildAppearanceTheme(isDark: false),
+      darkTheme: buildAppearanceTheme(isDark: true),
+      themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
+      builder: (_, child) => ForgePageBackground(
+        isDark: isDarkMode,
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: const LockGate(),
     );
   }
@@ -49,15 +56,29 @@ class LockGate extends StatefulWidget {
 
 class _LockGateState extends State<LockGate> {
   bool _unlocked = false;
+  bool _startupDelayComplete = false;
+  Timer? _startupTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _startupTimer = Timer(const Duration(milliseconds: 1200), () {
+      if (mounted) setState(() => _startupDelayComplete = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _startupTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
 
-    if (app.loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+    if (app.loading || !_startupDelayComplete) {
+      return const StartupLoadingScreen();
     }
 
     if (app.settings.passcodeEnabled && !_unlocked) {

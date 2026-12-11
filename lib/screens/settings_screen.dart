@@ -7,7 +7,6 @@ import 'package:share_plus/share_plus.dart';
 
 import '../services/reports.dart';
 import '../state.dart';
-import '../theme/theme.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
 import 'accounts_screen.dart';
@@ -45,14 +44,16 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
                 const Divider(height: 1, indent: 56),
-                ListTile(
-                  leading: const Icon(Icons.palette_outlined),
-                  title: const Text('Theme'),
-                  subtitle: Text(kPalettes[app.settings.themeIndex].name),
-                  trailing: const Icon(Icons.chevron_right, size: 20),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const ThemeScreen()),
+                SwitchListTile.adaptive(
+                  secondary: const Icon(Icons.dark_mode_outlined),
+                  title: const Text('Dark mode'),
+                  subtitle: Text(
+                    app.settings.isDarkMode
+                        ? 'Black canvas · red accent'
+                        : 'Light canvas · red accent',
                   ),
+                  value: app.settings.isDarkMode,
+                  onChanged: app.setDarkMode,
                 ),
                 const Divider(height: 1, indent: 56),
                 ListTile(
@@ -138,15 +139,42 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.backup_outlined),
                   title: const Text('Backup to file'),
-                  subtitle: const Text('Portable JSON with everything inside'),
+                  subtitle: const Text(
+                    'JSON backup of accounts, categories & transactions',
+                  ),
                   onTap: () => _exportBackup(context),
                 ),
                 const Divider(height: 1, indent: 56),
                 ListTile(
                   leading: const Icon(Icons.restore),
                   title: const Text('Restore from backup'),
-                  subtitle: const Text('Replaces all current data'),
+                  subtitle: const Text(
+                    'Replaces current accounts, categories & transactions',
+                  ),
                   onTap: () => _restoreBackup(context),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.cloud_done_outlined,
+                        size: 18,
+                        color: theme.colorScheme.primary,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Android Auto Backup can restore app data after '
+                          'reinstall when device backup is enabled.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const Divider(height: 1, indent: 56),
                 ListTile(
@@ -187,7 +215,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Version 1.0.0 · fully offline',
+                  'Version 1.0.0 · no in-app sync',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                   ),
@@ -196,8 +224,8 @@ class SettingsScreen extends StatelessWidget {
                 SizedBox(
                   width: 240,
                   child: Text(
-                    'Your records never leave this device. No account, no ads, '
-                    'no tracking.',
+                    'No app account, ads, or tracking. Android may include '
+                    'app data in device backup if enabled in system settings.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
@@ -407,60 +435,6 @@ class CurrencyScreen extends StatelessWidget {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class ThemeScreen extends StatelessWidget {
-  const ThemeScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final app = context.watch<AppState>();
-    return Scaffold(
-      appBar: AppBar(title: const Text('Theme')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
-          for (var i = 0; i < kPalettes.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: SurfaceCard(
-                onTap: () => app.setTheme(i),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 46,
-                      height: 46,
-                      decoration: BoxDecoration(
-                        color: kPalettes[i].seed,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Icon(
-                        kPalettes[i].brightness == Brightness.dark
-                            ? Icons.dark_mode
-                            : Icons.light_mode,
-                        color: Colors.white,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Text(
-                        kPalettes[i].name,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w600, fontSize: 15),
-                      ),
-                    ),
-                    if (app.settings.themeIndex == i)
-                      Icon(Icons.check_circle,
-                          color: Theme.of(context).colorScheme.primary),
-                  ],
-                ),
-              ),
-            ),
         ],
       ),
     );

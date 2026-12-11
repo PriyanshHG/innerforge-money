@@ -12,12 +12,14 @@ class LedgerScreen extends StatefulWidget {
   final int? accountId;
   final int? categoryId;
   final String? title;
+  final TxnType? fixedType;
 
   const LedgerScreen({
     super.key,
     this.accountId,
     this.categoryId,
     this.title,
+    this.fixedType,
   });
 
   @override
@@ -35,6 +37,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
   void initState() {
     super.initState();
     _accountFilter = widget.accountId;
+    _typeFilter = widget.fixedType;
     _load();
   }
 
@@ -50,7 +53,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
     final results = await app.filterTxns(
       accountId: _accountFilter,
       categoryId: widget.categoryId,
-      type: _typeFilter,
+      type: widget.fixedType ?? _typeFilter,
       search: _searchController.text,
     );
     if (!mounted) return;
@@ -64,6 +67,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
     final theme = Theme.of(context);
+    final isExpenseView = widget.fixedType == TxnType.expense;
 
     var income = 0.0;
     var expense = 0.0;
@@ -102,39 +106,41 @@ class _LedgerScreenState extends State<LedgerScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
-                _FilterChip(
-                  label: 'All',
-                  selected: _typeFilter == null,
-                  onTap: () {
-                    setState(() => _typeFilter = null);
-                    _load();
-                  },
-                ),
-                _FilterChip(
-                  label: 'Expenses',
-                  selected: _typeFilter == TxnType.expense,
-                  onTap: () {
-                    setState(() => _typeFilter = TxnType.expense);
-                    _load();
-                  },
-                ),
-                _FilterChip(
-                  label: 'Income',
-                  selected: _typeFilter == TxnType.income,
-                  onTap: () {
-                    setState(() => _typeFilter = TxnType.income);
-                    _load();
-                  },
-                ),
-                _FilterChip(
-                  label: 'Transfers',
-                  selected: _typeFilter == TxnType.transfer,
-                  onTap: () {
-                    setState(() => _typeFilter = TxnType.transfer);
-                    _load();
-                  },
-                ),
-                const SizedBox(width: 8),
+                if (widget.fixedType == null) ...[
+                  _FilterChip(
+                    label: 'All',
+                    selected: _typeFilter == null,
+                    onTap: () {
+                      setState(() => _typeFilter = null);
+                      _load();
+                    },
+                  ),
+                  _FilterChip(
+                    label: 'Expenses',
+                    selected: _typeFilter == TxnType.expense,
+                    onTap: () {
+                      setState(() => _typeFilter = TxnType.expense);
+                      _load();
+                    },
+                  ),
+                  _FilterChip(
+                    label: 'Income',
+                    selected: _typeFilter == TxnType.income,
+                    onTap: () {
+                      setState(() => _typeFilter = TxnType.income);
+                      _load();
+                    },
+                  ),
+                  _FilterChip(
+                    label: 'Transfers',
+                    selected: _typeFilter == TxnType.transfer,
+                    onTap: () {
+                      setState(() => _typeFilter = TxnType.transfer);
+                      _load();
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                ],
                 for (final a in app.activeAccounts)
                   _FilterChip(
                     label: a.name,
@@ -152,13 +158,17 @@ class _LedgerScreenState extends State<LedgerScreen> {
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
             child: Row(
               children: [
-                Text('${_txns.length} records',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
-                    )),
+                Text(
+                  '${_txns.length} ${isExpenseView ? 'expenses' : 'records'}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+                  ),
+                ),
                 const Spacer(),
                 Text(
-                  '-${app.fmt(expense)}   +${app.fmt(income)}',
+                  isExpenseView
+                      ? 'Total ${app.fmt(expense)}'
+                      : '-${app.fmt(expense)}   +${app.fmt(income)}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -167,8 +177,8 @@ class _LedgerScreenState extends State<LedgerScreen> {
             ),
           ),
           Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
+            child: _loading && _txns.isEmpty
+                ? const SizedBox.shrink()
                 : _txns.isEmpty
                     ? const EmptyState(
                         icon: Icons.receipt_long_outlined,

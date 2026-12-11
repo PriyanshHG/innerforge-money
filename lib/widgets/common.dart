@@ -22,7 +22,11 @@ class SurfaceCard extends StatelessWidget {
     final theme = Theme.of(context);
     return Material(
       color: color ?? theme.cardTheme.color,
-      borderRadius: BorderRadius.circular(radius),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(radius),

@@ -65,6 +65,7 @@ void main() {
     final b = await db.accountBalances();
     expect(b[accs[0].id], -700);
     expect(b[accs[1].id], 700);
+    expect(await db.totalBalance(), 0);
 
     final t = await db.periodTotals(
         DateTime.now().subtract(const Duration(days: 1)),
@@ -73,16 +74,74 @@ void main() {
     expect(t.expense, 0);
   });
 
+  test('daily calendar totals do not treat transfers as expenses', () async {
+    final accounts = await db.getAccounts();
+    final categories = await db.getCategories();
+    final food = categories.firstWhere((c) => c.name == 'Food');
+    final salary = categories.firstWhere((c) => c.name == 'Salary');
+    final transfer = categories.firstWhere((c) => c.type == TxnType.transfer);
+    final now = DateTime.now();
+    final transactionDate = DateTime(now.year, now.month, 15, 12);
+
+    await db.insertTxn(Txn(
+      type: TxnType.expense,
+      amount: 125,
+      date: transactionDate,
+      categoryId: food.id!,
+      accountId: accounts[0].id!,
+    ));
+    await db.insertTxn(Txn(
+      type: TxnType.income,
+      amount: 600,
+      date: transactionDate,
+      categoryId: salary.id!,
+      accountId: accounts[0].id!,
+    ));
+    await db.insertTxn(Txn(
+      type: TxnType.transfer,
+      amount: 300,
+      date: transactionDate,
+      categoryId: transfer.id!,
+      accountId: accounts[0].id!,
+      toAccountId: accounts[1].id!,
+    ));
+
+    final daily = await db.dailyTotals(transactionDate);
+    expect(daily[15]?.income, 600);
+    expect(daily[15]?.expense, 125);
+
+    final period = await db.periodTotals(
+      DateTime(now.year, now.month, 1),
+      DateTime(now.year, now.month + 1, 1)
+          .subtract(const Duration(milliseconds: 1)),
+    );
+    expect(period.income, 600);
+    expect(period.expense, 125);
+
+    final monthly = await db.monthlySeries(1);
+    expect(monthly.single.income, 600);
+    expect(monthly.single.expense, 125);
+  });
+
   test('budget spend counts expenses only', () async {
     final accs = await db.getAccounts();
     final cats = await db.getCategories();
     final food = cats.firstWhere((c) => c.name == 'Food');
     final salary = cats.firstWhere((c) => c.name == 'Salary');
+    final transfer = cats.firstWhere((c) => c.type == TxnType.transfer);
     final now = DateTime.now();
     await db.insertTxn(Txn(type: TxnType.expense, amount: 400, date: now,
         categoryId: food.id!, accountId: accs.first.id!));
     await db.insertTxn(Txn(type: TxnType.income, amount: 9000, date: now,
         categoryId: salary.id!, accountId: accs.first.id!));
+    await db.insertTxn(Txn(
+      type: TxnType.transfer,
+      amount: 1200,
+      date: now,
+      categoryId: transfer.id!,
+      accountId: accs[0].id!,
+      toAccountId: accs[1].id!,
+    ));
 
     final spent = await db.spentPerCategory(
         DateTime(now.year, now.month, 1),
@@ -177,6 +236,28 @@ void main() {
     final after = await db.getAccounts();
     expect(after.first.active, isFalse);
     expect(await db.getTxns(), hasLength(1));
+  });
+
+  test('account used only as a transfer destination is archived', () async {
+    final accounts = await db.getAccounts();
+    final transferCategory = (await db.getCategories())
+        .firstWhere((category) => category.type == TxnType.transfer);
+    await db.insertTxn(Txn(
+      type: TxnType.transfer,
+      amount: 700,
+      date: DateTime.now(),
+      categoryId: transferCategory.id!,
+      accountId: accounts[0].id!,
+      toAccountId: accounts[1].id!,
+    ));
+
+    expect(await db.deleteOrDeactivateAccount(accounts[1].id!), isFalse);
+    final archived = (await db.getAccounts())
+        .firstWhere((account) => account.id == accounts[1].id);
+    expect(archived.active, isFalse);
+    expect((await db.accountBalances())[accounts[1].id], 700);
+    expect(await db.totalBalance(), 0);
+    expect(await db.getTxns(accountId: accounts[1].id), hasLength(1));
   });
 
   test('passcode hash is salted and deterministic', () async {

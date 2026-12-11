@@ -77,7 +77,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                 child: _MiniStat(
                   label: 'Income',
                   value: app.fmt(totalIncome),
-                  color: const Color(0xFF27AE60),
+                  color: theme.colorScheme.secondary,
                 ),
               ),
               const SizedBox(width: 10),
@@ -150,10 +150,18 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                                 if (i < 0 || i >= series.length) {
                                   return const SizedBox.shrink();
                                 }
+                                final month = series[i].month;
+                                final isLongRange = series.length > 12;
+                                if (isLongRange && month.month != 1) {
+                                  return const SizedBox.shrink();
+                                }
+                                final label = isLongRange
+                                    ? month.year.toString()
+                                    : monthShort(month);
                                 return Padding(
                                   padding: const EdgeInsets.only(top: 6),
                                   child: Text(
-                                    monthShort(series[i].month),
+                                    label,
                                     style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w600,
@@ -175,7 +183,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                                 BarChartRodData(
                                   toY: series[i].income,
                                   width: series.length > 8 ? 6 : 9,
-                                  color: const Color(0xFF27AE60),
+                                  color: theme.colorScheme.secondary,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 BarChartRodData(
@@ -195,7 +203,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _LegendDot(color: const Color(0xFF27AE60), label: 'Income'),
+              _LegendDot(color: theme.colorScheme.secondary, label: 'Income'),
               const SizedBox(width: 16),
               _LegendDot(color: theme.colorScheme.error, label: 'Expense'),
             ],
@@ -572,8 +580,8 @@ class _CalendarHeat extends StatelessWidget {
                           child: Container(
                             width: 4,
                             height: 4,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF27AE60),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.secondary,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -648,6 +656,7 @@ class _DayRecordsScreenState extends State<_DayRecordsScreen> {
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
+    final theme = Theme.of(context);
     var income = 0.0;
     var expense = 0.0;
     for (final t in _txns) {
@@ -672,7 +681,7 @@ class _DayRecordsScreenState extends State<_DayRecordsScreen> {
                       child: _MiniStat(
                         label: 'Income',
                         value: app.fmt(income),
-                        color: const Color(0xFF27AE60),
+                        color: theme.colorScheme.secondary,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -709,13 +718,10 @@ class _DayRecordsScreenState extends State<_DayRecordsScreen> {
                             ? Text(timeLabel(t.date))
                             : Text('${timeLabel(t.date)} · ${t.note}'),
                         trailing: Text(
-                          '${t.type == TxnType.income ? '+' : '-'}'
-                          '${app.fmt(t.amount)}',
+                          _dayAmountText(t, app),
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
-                            color: t.type == TxnType.income
-                                ? const Color(0xFF27AE60)
-                                : null,
+                            color: _dayAmountColor(t, theme),
                           ),
                         ),
                       ),
@@ -724,5 +730,27 @@ class _DayRecordsScreenState extends State<_DayRecordsScreen> {
               ],
             ),
     );
+  }
+}
+
+String _dayAmountText(Txn txn, AppState app) {
+  switch (txn.type) {
+    case TxnType.income:
+      return '+${app.fmt(txn.amount)}';
+    case TxnType.expense:
+      return '-${app.fmt(txn.amount)}';
+    case TxnType.transfer:
+      return app.fmt(txn.amount);
+  }
+}
+
+Color? _dayAmountColor(Txn txn, ThemeData theme) {
+  switch (txn.type) {
+    case TxnType.income:
+      return theme.colorScheme.secondary;
+    case TxnType.expense:
+      return null;
+    case TxnType.transfer:
+      return theme.colorScheme.onSurface.withValues(alpha: 0.7);
   }
 }

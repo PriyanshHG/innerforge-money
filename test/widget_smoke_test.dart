@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:innerforge_money/theme/theme.dart';
-// Brand lives in theme.dart; bazaar.dart re-exports the helpers we use below.
+// ForgeColors supplies the shared light and dark appearance tokens.
 import 'package:innerforge_money/widgets/bazaar.dart';
 import 'package:innerforge_money/widgets/common.dart';
 import 'package:innerforge_money/widgets/month_switcher.dart';
@@ -19,23 +19,18 @@ void main() {
         ),
       );
 
-  testWidgets('every theme builds', (tester) async {
-    for (var i = 0; i < kPalettes.length; i++) {
-      await tester.pumpWidget(host(const Text('ok'), themeIndex: i));
+  testWidgets('light and dark appearances build with matching tokens',
+      (tester) async {
+    for (final index in [0, 5, 6]) {
+      await tester.pumpWidget(host(const Text('ok'), themeIndex: index));
       await tester.pumpAndSettle();
       expect(find.text('ok'), findsOneWidget);
+      final context = tester.element(find.text('ok'));
+      final colors = ForgeColors.of(context);
+      expect(colors.isDark, index != 0);
+      expect(Theme.of(context).brightness,
+          index == 0 ? Brightness.light : Brightness.dark);
     }
-  });
-
-  testWidgets('bazaar theme advertises itself via ThemeExtension', (tester) async {
-    await tester.pumpWidget(host(const Text('x'), themeIndex: 0));
-    await tester.pumpAndSettle();
-    final ctx = tester.element(find.text('x'));
-    expect(isBazaar(ctx), isTrue);
-
-    await tester.pumpWidget(host(const Text('x'), themeIndex: 1));
-    await tester.pumpAndSettle();
-    expect(isBazaar(tester.element(find.text('x'))), isFalse);
   });
 
   testWidgets('SurfaceCard, TintedIcon, BudgetBar render', (tester) async {
@@ -84,7 +79,7 @@ void main() {
         icon: Icons.north_east,
         label: 'Expense',
         subtitle: 'Money out',
-        tint: Brand.red,
+        tint: ForgeColors.light.danger,
         onTap: () => taps++,
       ),
       width: 140,
@@ -138,13 +133,17 @@ void main() {
     expect(tapped, isTrue);
   });
 
-  testWidgets('dark palettes really are dark', (tester) async {
-    for (var i = 0; i < kPalettes.length; i++) {
-      await tester.pumpWidget(host(const Text('x'), themeIndex: i));
+  testWidgets('legacy preference values map to light or dark mode',
+      (tester) async {
+    for (final index in [0, 1, 2, 3, 4, 5, 6]) {
+      await tester.pumpWidget(host(const Text('x'), themeIndex: index));
       await tester.pumpAndSettle();
       final theme = Theme.of(tester.element(find.text('x')));
-      expect(theme.brightness, kPalettes[i].brightness,
-          reason: 'palette $i (${kPalettes[i].name}) brightness mismatch');
+      final expected = index == 5 || index == 6
+          ? Brightness.dark
+          : Brightness.light;
+      expect(theme.brightness, expected,
+          reason: 'stored preference index $index should remain compatible');
     }
   });
 }
